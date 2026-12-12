@@ -1,0 +1,98 @@
+export type ChangeKind = 'added' | 'improved' | 'fixed' | 'removed';
+
+export type Change = {
+  kind: ChangeKind;
+  text: string;
+};
+
+export type Release = {
+  version: string;
+  date: string;
+  title: string;
+  summary: string;
+  changes: Change[];
+};
+
+/**
+ * The user-facing changelog. Keep it newest-first and written for tasters,
+ * not for developers: what changed in the app, not which file moved.
+ */
+export const releases: Release[] = [
+  {
+    version: '1.4.0',
+    date: '2026-12-12',
+    title: 'A calmer, faster tasting room',
+    summary: 'A design-system pass, a changelog you can actually read, and a lighter bundle.',
+    changes: [
+      { kind: 'added', text: 'This changelog page, linked from the sidebar.' },
+      { kind: 'added', text: 'A collapsible desktop sidebar so the board gets more room.' },
+      { kind: 'added', text: 'Calendar and dropdown controls on the journal and discover boards.' },
+      { kind: 'added', text: 'Unit tests for the journal, storage and beer helpers.' },
+      { kind: 'improved', text: 'Rebuilt the interface on Tailwind CSS and daisyUI components.' },
+      { kind: 'improved', text: 'Smaller CSS output and faster first paint.' },
+      { kind: 'improved', text: 'Dialogs and drawers now load only when you open them.' },
+      { kind: 'fixed', text: 'Desktop layouts use the full width instead of a narrow column.' },
+    ],
+  },
+  {
+    version: '1.3.0',
+    date: '2026-11-28',
+    title: 'Duels, passports and little milestones',
+    summary: 'More ways to look back at your palate and show it off.',
+    changes: [
+      { kind: 'added', text: '“Which did you prefer?” tasting duels on Insights.' },
+      { kind: 'added', text: 'A free, print-ready beer passport.' },
+      { kind: 'added', text: 'Milestones and personal pour rankings.' },
+      { kind: 'added', text: 'Gentle streaks and a five-week pour calendar.' },
+      { kind: 'added', text: 'A palate archetype for every taster.' },
+      { kind: 'added', text: 'Surprise me on Discover for an unfamiliar flavour.' },
+      { kind: 'added', text: 'Optional shop price and ABV on each tasting.' },
+      { kind: 'improved', text: 'Edit a tasting, undo a deletion, and log straight from a card.' },
+    ],
+  },
+  {
+    version: '1.2.0',
+    date: '2026-11-23',
+    title: 'Glassware, ratings and TypeScript',
+    summary: 'The app grew its visual identity: pint-glass ratings and style-aware beer art.',
+    changes: [
+      { kind: 'added', text: 'A five-glass rating scale with fractional fills and plain-English labels.' },
+      { kind: 'added', text: 'Style-aware glassware and palettes for every beer.' },
+      { kind: 'added', text: 'Animated pour celebration when you save a tasting.' },
+      { kind: 'improved', text: 'Rewrote the codebase in TypeScript for safer changes.' },
+      { kind: 'improved', text: 'Polished radar and donut charts across the views.' },
+    ],
+  },
+  {
+    version: '1.1.0',
+    date: '2026-11-23',
+    title: 'Installable, offline, and a scanner',
+    summary: 'Hopnote became a proper progressive web app with barcode scanning.',
+    changes: [
+      { kind: 'added', text: 'Install Hopnote to your home screen.' },
+      { kind: 'added', text: 'Offline shell caching and cached beer lookups.' },
+      { kind: 'added', text: 'Barcode scanning with Open Food Facts prefills.' },
+      { kind: 'added', text: 'Device notifications and a daily reminder.' },
+      { kind: 'fixed', text: 'Notifications fall back to the page when no service worker is ready.' },
+    ],
+  },
+  {
+    version: '1.0.0',
+    date: '2026-11-16',
+    title: 'The first pour',
+    summary: 'A quiet, local-first beer journal: discover, log, revisit.',
+    changes: [
+      { kind: 'added', text: 'Overview, Discover, Journal, Saved and Insights views.' },
+      { kind: 'added', text: 'Tastings saved on this device, no account needed.' },
+      { kind: 'added', text: 'A catalogue of beer styles, flavours and German breweries.' },
+      { kind: 'added', text: 'Detail drawer with flavour profiles and brewery marks.' },
+    ],
+  },
+];
+
+export const changeLabels: Record<ChangeKind, string> = {
+  added: 'Added',
+  improved: 'Improved',
+  fixed: 'Fixed',
+  removed: 'Removed',
+};
