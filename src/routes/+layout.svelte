@@ -5,11 +5,6 @@
   import '../lib/styles/theme.css';
   import Icon from '#lib/components/Icon.svelte';
   import InstallPrompt from '#lib/pwa/InstallPrompt.svelte';
-  import NewTastingModal from '#lib/components/NewTastingModal.svelte';
-  import EanScannerModal from '#lib/components/EanScannerModal.svelte';
-  import NotificationSettings from '#lib/components/NotificationSettings.svelte';
-  import PourCelebration from '#lib/components/PourCelebration.svelte';
-  import DetailDrawer from '#lib/components/DetailDrawer.svelte';
   import { initInstallPrompt } from '#lib/pwa/install.svelte.ts';
   import { initNotifications, notifySaved, notifyScan } from '#lib/pwa/notifications.svelte.ts';
   import { state as store } from '#lib/store/tastings.svelte.ts';
@@ -50,13 +45,37 @@
     { id: 'insights', label: 'Insights', icon: 'insights' },
   ];
 
-  let known = $derived(navigation.some((item) => pathFor(item.id) === page.url.pathname));
-  let current = $derived(
-    navigation.find((item) => pathFor(item.id) === page.url.pathname) ?? { label: 'Page not found' },
-  );
+  const titles: Record<string, string> = {
+    '/': 'Overview',
+    '/discover': 'Discover',
+    '/journal': 'Journal',
+    '/saved': 'Saved',
+    '/insights': 'Insights',
+    '/changelog': 'Changelog',
+    '/passport': 'Beer passport',
+  };
+  let known = $derived(page.url.pathname in titles);
+  let current = $derived({ label: titles[page.url.pathname] ?? 'Page not found' });
   let savedCount = $derived(store.favorites.length);
 
+  /** Desktop users can fold the sidebar down to an icon rail to reclaim width. */
+  let collapsed = $state(false);
+
+  function toggleSidebar(): void {
+    collapsed = !collapsed;
+    try {
+      localStorage.setItem('hopnote.sidebar.collapsed', collapsed ? '1' : '0');
+    } catch {
+      /* storage may be unavailable; the rail still works for this session */
+    }
+  }
+
   onMount(() => {
+    try {
+      collapsed = localStorage.getItem('hopnote.sidebar.collapsed') === '1';
+    } catch {
+      /* keep the expanded default */
+    }
     initInstallPrompt();
     const stopNotifications = initNotifications();
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -102,68 +121,155 @@
   }
 </script>
 
-<div class="shell">
-  <aside class="sidebar">
-    <a class="brand" href="/" aria-label="Hopnote home">
-      <span class="brand-mark" aria-hidden="true"><Icon name="hop" size={19} /></span>
-      <span class="brand-name">hop<em>note</em></span>
+<div class="min-h-dvh">
+  <aside
+    class="fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-base-content/10 bg-base-200/95 backdrop-blur transition-[width] duration-200 lg:flex {collapsed
+      ? 'w-20 px-2 py-5'
+      : 'w-64 px-3 py-5'}"
+    aria-label="Sidebar"
+  >
+    <a class="flex items-center gap-3 px-2" href="/" aria-label="Hopnote home">
+      <span class="grid size-9 flex-none place-items-center rounded-xl bg-primary text-primary-content"
+        ><Icon name="hop" size={19} /></span
+      >
+      {#if !collapsed}
+        <span class="font-display text-2xl font-semibold tracking-tight"
+          >hop<em class="text-primary not-italic">note</em></span
+        >
+      {/if}
     </a>
 
-    <p class="sidebar-label">Tasting room</p>
-    <nav class="nav-list" aria-label="Primary navigation">
-      {#each navigation as item}
-        <button
-          class="nav-item"
-          class:active={pathFor(item.id) === page.url.pathname}
-          onclick={() => navigate(item.id)}
-        >
-          <Icon name={item.icon} size={18} />
-          {item.label}
-          {#if item.id === 'saved' && savedCount}<span class="count">{savedCount}</span>{/if}
-        </button>
-      {/each}
+    {#if !collapsed}<p
+        class="mb-2 mt-8 px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/40"
+      >
+        Tasting room
+      </p>{/if}
+
+    <nav aria-label="Primary navigation">
+      <ul class="flex w-full flex-col gap-1">
+        {#each navigation as item}
+          {@const active = pathFor(item.id) === page.url.pathname}
+          <li>
+            <button
+              class="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] font-semibold {active
+                ? 'border-primary/25 bg-primary/10 text-base-content'
+                : 'border-transparent text-base-content/60 hover:bg-base-content/5 hover:text-base-content'}"
+              class:justify-center={collapsed}
+              title={collapsed ? item.label : undefined}
+              aria-current={active ? 'page' : undefined}
+              aria-label={collapsed ? item.label : undefined}
+              onclick={() => navigate(item.id)}
+            >
+              <Icon name={item.icon} size={18} />
+              {#if !collapsed}
+                {item.label}
+                {#if item.id === 'saved' && savedCount}
+                  <span class="badge badge-ghost badge-xs ml-auto font-mono">{savedCount}</span>
+                {/if}
+              {/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
     </nav>
 
-    <div class="sidebar-spacer"></div>
+    <div class="flex-1"></div>
 
-    <div class="sidebar-note">
-      <span class="sidebar-hop" aria-hidden="true"><Icon name="hop" size={64} /></span>
-      <p class="eyebrow">A note on taste</p>
-      <p>
-        The best beers are the ones you can describe. Give each pour a few flavours and patterns will start to
-        appear.
-      </p>
-    </div>
-    <a class="support-link" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
-      <Icon name="heart" size={14} /> Buy me a pint
+    {#if !collapsed}
+      <div class="card mx-1 mt-4 border border-base-content/10 bg-base-content/5 p-4">
+        <p class="mb-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/40">
+          A note on taste
+        </p>
+        <p class="text-[11px] leading-relaxed text-base-content/60">
+          The best beers are the ones you can describe. Give each pour a few flavours and patterns will start
+          to appear.
+        </p>
+      </div>
+    {/if}
+
+    <a
+      class="mx-1 mt-4 inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] font-semibold text-accent hover:border-primary"
+      href={SUPPORT_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      class:justify-center={collapsed}
+      aria-label="Buy me a pint"
+    >
+      <Icon name="heart" size={14} />{#if !collapsed}
+        Buy me a pint{/if}
     </a>
-    <div class="sidebar-foot"><i></i> Saved on this device</div>
+
+    <a
+      class="mx-1 mt-2 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold text-base-content/50 hover:bg-base-content/5 hover:text-base-content"
+      href="/changelog"
+      class:justify-center={collapsed}
+      aria-label="Changelog"
+    >
+      <Icon name="clock" size={14} />{#if !collapsed}
+        Changelog{/if}
+    </a>
+
+    <div class="mt-3 flex items-center justify-between px-2">
+      {#if !collapsed}
+        <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/30"
+          >Saved on this device</span
+        >
+      {/if}
+      <button
+        class="btn btn-ghost btn-xs btn-square"
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        onclick={toggleSidebar}
+      >
+        <span class="transition-transform duration-200 {collapsed ? 'rotate-180' : ''}"
+          ><Icon name="arrow" size={14} /></span
+        >
+      </button>
+    </div>
   </aside>
 
-  <div class="main">
-    <header class="topbar">
-      <a class="mobile-head" href="/" aria-label="Hopnote home">
-        <span class="brand-mark" aria-hidden="true"><Icon name="hop" size={17} /></span>
-        <span class="brand-name">hop<em>note</em></span>
+  <div class="{collapsed ? 'lg:pl-20' : 'lg:pl-64'} transition-[padding] duration-200">
+    <header
+      class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-base-content/10 bg-base-100/80 px-4 backdrop-blur lg:px-6"
+    >
+      <a class="flex items-center gap-2 lg:hidden" href="/" aria-label="Hopnote home">
+        <span class="grid size-7 place-items-center rounded-lg bg-primary text-primary-content"
+          ><Icon name="hop" size={15} /></span
+        >
+        <span class="font-display text-lg font-semibold tracking-tight"
+          >hop<em class="text-primary not-italic">note</em></span
+        >
       </a>
-      <span class="topbar-title">{current.label}</span>
-      <span class="topbar-sub">/ {known ? page.url.pathname.replace(/^\//, '') || 'overview' : '404'}</span>
-      <div class="topbar-spacer"></div>
+      <div class="hidden min-w-0 items-center gap-2 lg:flex">
+        <span class="text-sm font-semibold">{current.label}</span>
+        <span class="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/35"
+          >/ {known ? page.url.pathname.replace(/^\//, '') || 'overview' : '404'}</span
+        >
+      </div>
+      <div class="flex-1"></div>
       {#if page.url.pathname === '/discover'}
-        <label class="topbar-search">
+        <label
+          class="hidden h-8 w-56 items-center gap-2 rounded-field border border-base-content/10 bg-base-200 px-2.5 text-base-content/50 focus-within:border-primary/50 md:flex"
+        >
           <Icon name="search" size={15} />
-          <input bind:value={ui.search} placeholder="Search the board" aria-label="Search beers" />
+          <input
+            class="w-full bg-transparent text-xs text-base-content outline-none placeholder:text-base-content/35"
+            bind:value={ui.search}
+            placeholder="Search the board"
+            aria-label="Search beers"
+          />
         </label>
       {/if}
       <button
-        class="button button--ghost button--icon"
+        class="btn btn-ghost btn-sm btn-square"
         aria-label="View saved pours"
+        title="Saved pours"
         onclick={() => navigate('saved')}
       >
         <Icon name="heart" size={17} />
       </button>
       <button
-        class="button button--ghost button--icon"
+        class="btn btn-ghost btn-sm btn-square"
         aria-label="Scan a barcode"
         title="Scan a barcode"
         onclick={openScanner}
@@ -171,31 +277,35 @@
         <Icon name="scan" size={17} />
       </button>
       <button
-        class="button button--ghost button--icon"
+        class="btn btn-ghost btn-sm btn-square"
         aria-label="Notification settings"
         title="Notifications"
         onclick={openNotifications}
       >
         <Icon name="bell" size={17} />
       </button>
-      <button class="button button--primary" onclick={openForm}>
-        <Icon name="plus" size={15} /> <span class="button-label">New tasting</span>
+      <button class="btn btn-primary btn-sm" onclick={openForm}>
+        <Icon name="plus" size={15} /> <span class="hidden sm:inline">New tasting</span>
       </button>
     </header>
 
-    <div class="page">
+    <main class="mx-auto w-full max-w-[1500px] px-4 py-6 pb-24 lg:px-8 lg:pb-10">
       <svelte:boundary>
         {@render children()}
 
         {#snippet failed(error, reset)}
-          <div class="error-page">
-            <p class="eyebrow">A spilled pint</p>
-            <h1>We lost the <em>plot.</em></h1>
-            <p class="lede">
+          <div class="mx-auto flex max-w-xl flex-col items-start gap-4 py-24">
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">
+              A spilled pint
+            </p>
+            <h1 class="font-display text-4xl font-semibold">
+              We lost the <em class="text-primary not-italic">plot.</em>
+            </h1>
+            <p class="text-base-content/60">
               {error instanceof Error ? error.message : 'Something went wrong.'} Your journal is safe on this device.
             </p>
             <button
-              class="button button--primary"
+              class="btn btn-primary"
               onclick={() => {
                 reset();
                 navigate('overview');
@@ -204,65 +314,92 @@
           </div>
         {/snippet}
       </svelte:boundary>
-    </div>
+    </main>
   </div>
 
-  <nav class="mobile-tabs" aria-label="Mobile navigation">
+  <nav
+    class="fixed inset-x-0 bottom-0 z-30 flex border-t border-base-content/10 bg-base-200/95 backdrop-blur lg:hidden"
+    aria-label="Mobile navigation"
+  >
     {#each navigation as item}
-      <button class:on={pathFor(item.id) === page.url.pathname} onclick={() => navigate(item.id)}>
+      {@const active = pathFor(item.id) === page.url.pathname}
+      <button
+        class="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold {active
+          ? 'text-primary'
+          : 'text-base-content/50'}"
+        aria-current={active ? 'page' : undefined}
+        onclick={() => navigate(item.id)}
+      >
         <Icon name={item.icon} size={20} />
-        {item.label}
+        <span>{item.label}</span>
       </button>
     {/each}
   </nav>
 </div>
 
 {#if ui.showForm}
-  <NewTastingModal
-    onClose={closeForm}
-    onSave={saveTasting}
-    onScan={openScanner}
-    {store}
-    prefill={ui.scanPrefill}
-    suspended={ui.showScanner}
-    editing={!!ui.editingId}
-  />
+  {#await import('#lib/components/NewTastingModal.svelte') then { default: NewTastingModal }}
+    <NewTastingModal
+      onClose={closeForm}
+      onSave={saveTasting}
+      onScan={openScanner}
+      {store}
+      prefill={ui.scanPrefill}
+      suspended={ui.showScanner}
+      editing={!!ui.editingId}
+    />
+  {/await}
 {/if}
 
 {#if ui.showScanner}
-  <EanScannerModal onClose={closeScanner} onDetected={handleScan} />
+  {#await import('#lib/components/EanScannerModal.svelte') then { default: EanScannerModal }}
+    <EanScannerModal onClose={closeScanner} onDetected={handleScan} />
+  {/await}
 {/if}
 
 {#if ui.showNotifications}
-  <NotificationSettings onClose={closeNotifications} />
+  {#await import('#lib/components/NotificationSettings.svelte') then { default: NotificationSettings }}
+    <NotificationSettings onClose={closeNotifications} />
+  {/await}
 {/if}
 
 {#if ui.selectedBeer}
-  <DetailDrawer
-    beer={ui.selectedBeer}
-    {store}
-    onClose={closeBeer}
-    onLog={(beer) => openFormWith(prefillFromBeer(beer))}
-  />
+  {#await import('#lib/components/DetailDrawer.svelte') then { default: DetailDrawer }}
+    <DetailDrawer
+      beer={ui.selectedBeer}
+      {store}
+      onClose={closeBeer}
+      onLog={(beer) => openFormWith(prefillFromBeer(beer))}
+    />
+  {/await}
 {/if}
 
 {#if ui.toast}
-  <div class="toast" role="status">
-    <span>{ui.toast}</span>
-    {#if ui.toastAction}
-      <button
-        class="toast-action"
-        onclick={() => {
-          ui.toastAction?.run();
-          clearToast();
-        }}>{ui.toastAction.label}</button
-      >
-    {/if}
+  <div
+    class="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6"
+    role="status"
+  >
+    <div
+      class="pointer-events-auto flex items-center gap-3 rounded-box border border-base-content/10 bg-base-200 px-4 py-2.5 text-sm shadow-lg"
+    >
+      <span>{ui.toast}</span>
+      {#if ui.toastAction}
+        <button
+          class="btn btn-ghost btn-xs"
+          onclick={() => {
+            ui.toastAction?.run();
+            clearToast();
+          }}>{ui.toastAction.label}</button
+        >
+      {/if}
+    </div>
   </div>
 {/if}
 
 {#if ui.celebrate}
-  <PourCelebration beer={ui.celebrate} onDone={endPour} />
+  {#await import('#lib/components/PourCelebration.svelte') then { default: PourCelebration }}
+    <PourCelebration beer={ui.celebrate} onDone={endPour} />
+  {/await}
 {/if}
 
 <InstallPrompt />

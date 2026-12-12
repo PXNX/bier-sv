@@ -38,62 +38,122 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="drawer-backdrop" role="presentation" onclick={onClose}></div>
-<div class="drawer" role="dialog" aria-modal="true" aria-label={`${beer.name} details`}>
-  <button class="button button--subtle button--icon drawer-close" aria-label="Close details" onclick={onClose}
-    ><Icon name="close" size={18} /></button
+<div
+  class="scrim fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px]"
+  role="presentation"
+  onclick={onClose}
+></div>
+<div
+  class="slide-over fixed inset-y-0 right-0 z-[41] w-full max-w-[460px] overflow-y-auto border-l border-base-content/15 bg-base-200 p-6 shadow-[-20px_0_60px_rgba(0,0,0,0.35)] sm:p-[30px]"
+  role="dialog"
+  aria-modal="true"
+  aria-label={`${beer.name} details`}
+>
+  <button
+    class="btn btn-ghost btn-circle absolute right-[22px] top-[22px] z-10"
+    aria-label="Close details"
+    onclick={onClose}
   >
+    <Icon name="close" size={18} />
+  </button>
 
-  <div class="drawer-hero" style={`--accent:${beerPalette(beer).glow}`}>
-    <span class="beer-type-stamp">{beer.type}</span>
+  <div
+    class="relative h-[168px] overflow-hidden rounded-[14px] bg-base-300 bg-[radial-gradient(circle_at_50%_120%,var(--accent),transparent_72%)] before:absolute before:bottom-[-124px] before:left-1/2 before:h-[210px] before:w-[280px] before:-translate-x-1/2 before:rounded-full before:bg-[var(--accent)] before:opacity-40 [&>svg]:absolute [&>svg]:bottom-0 [&>svg]:left-1/2 [&>svg]:-translate-x-1/2"
+    style={`--accent:${beerPalette(beer).glow}`}
+  >
+    <span
+      class="absolute left-[13px] top-3 z-[2] rounded-md border border-base-content/15 bg-base-100/60 px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.8px] text-accent shadow-[0_4px_12px_rgba(0,0,0,0.2)] backdrop-blur-[5px]"
+      >{beer.type}</span
+    >
     <BeerGlass beer={{ ...beer, accent: beer.accent || typeAccent(beer.type) }} size="drawer" />
   </div>
 
-  <h2>{beer.name}</h2>
+  <h2 class="mb-1 mt-[22px] font-display text-[30px] font-semibold tracking-[-1.2px]">{beer.name}</h2>
   {#if beer.brewery}
-    <div class="drawer-brewery-row">
+    <div class="mb-1 flex items-center gap-[11px]">
       <BreweryMark brewery={beer.brewery} logo={beer.logo} size={44} />
-      <p class="drawer-brewery">{beer.brewery}{beer.city ? ` · ${beer.city}` : ''}</p>
+      <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.8px] text-accent">
+        {beer.brewery}{beer.city ? ` · ${beer.city}` : ''}
+      </p>
     </div>
   {/if}
-  <p class="drawer-sub">
+  <p class="m-0 text-xs text-base-content/60">
     {beer.style} · {beer.reviews ?? 1}
     {(beer.reviews ?? 1) === 1 ? 'flavour note' : 'flavour notes'}
   </p>
-  {#if details}<p class="drawer-details">{details}</p>{/if}
+  {#if details}<p class="mb-0 mt-2 font-mono text-[10px] tracking-[0.3px] text-accent">{details}</p>{/if}
 
-  <div class="drawer-score">
+  <div class="my-[22px] grid gap-3 rounded-xl border border-base-content/10 p-[15px_18px]">
     <Rating score={beer.score} variant="hero" showLabel />
-    <p>Taste-led score<br />from the community and your journal</p>
+    <p class="m-0 text-[11px] leading-[1.5] text-base-content/40">
+      Taste-led score<br />from the community and your journal
+    </p>
   </div>
 
   {#if beer.description}
-    <p class="drawer-desc">{beer.description}</p>
+    <p class="text-[13px] leading-[1.75] text-base-content/60">{beer.description}</p>
   {/if}
 
-  <div class="section-head">
-    <h2>Flavour profile</h2>
-    <span>{beer.flavors.length} notes</span>
+  <div class="mb-4 mt-[34px] flex items-center justify-between gap-4">
+    <h2 class="m-0 font-display text-[19px] font-semibold tracking-[-0.5px]">Flavour profile</h2>
+    <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+      >{beer.flavors.length} notes</span
+    >
   </div>
-  <div class="radar-wrap" style="gap:8px">
+  <div class="flex items-center gap-2 max-[560px]:flex-col [&>svg]:shrink-0">
     <RadarChart values={profileFromFlavors(beer.flavors)} size={168} />
-    <div class="beer-tags" style="flex-direction:column;align-items:flex-start;gap:7px">
+    <div class="flex flex-col items-start gap-[7px]">
       {#each beer.flavors as flavor}
-        <span class="tag"
-          ><i style={`--tag-dot:${flavors.find((f) => f.id === flavor)?.accent || '#e0a23c'}`}
+        <span
+          class="inline-flex items-center gap-[5px] rounded-md bg-base-content/5 px-[9px] py-1 font-mono text-[10px] font-medium tracking-[0.2px] text-base-content/60"
+          ><i
+            class="size-[5px] rounded-full bg-[var(--tag-dot)]"
+            style={`--tag-dot:${flavors.find((f) => f.id === flavor)?.accent || '#e0a23c'}`}
           ></i>{flavor}</span
         >
       {/each}
     </div>
   </div>
 
-  <div class="drawer-actions">
-    <button class="button button--ghost" onclick={() => store.toggleFavorite(beer.id)}>
+  <div class="mt-[26px] flex gap-[9px]">
+    <button class="btn btn-outline flex-1 text-xs" onclick={() => store.toggleFavorite(beer.id)}>
       <Icon name="heart" size={15} />
       {store.favorites.includes(beer.id) ? 'Saved' : 'Save beer'}
     </button>
-    <button class="button button--primary" onclick={() => onLog(beer)}
+    <button class="btn btn-primary flex-1 text-xs" onclick={() => onLog(beer)}
       ><Icon name="plus" size={15} /> Log this beer</button
     >
   </div>
 </div>
+
+<style>
+  .scrim {
+    animation: drawer-fade 0.2s ease both;
+  }
+  .slide-over {
+    animation: drawer-slide 0.26s ease both;
+  }
+  @keyframes drawer-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes drawer-slide {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scrim,
+    .slide-over {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+    }
+  }
+</style>

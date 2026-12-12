@@ -73,187 +73,281 @@
   });
 </script>
 
-<div class="page-head">
+<div class="mb-8 flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-6">
   <div>
-    <p class="eyebrow">Your palate, in numbers</p>
-    <h1>Taste <em>insights.</em></h1>
-    <p class="lede">
+    <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">
+      Your palate, in numbers
+    </p>
+    <h1
+      class="mb-0 mt-2.5 font-display text-[clamp(30px,3.4vw,44px)] font-semibold leading-[1.06] tracking-[-1.8px]"
+    >
+      Taste <em class="font-medium italic text-primary">insights.</em>
+    </h1>
+    <p class="mb-0 mt-3 max-w-[470px] text-[13px] leading-relaxed text-base-content/60">
       Patterns emerge when you look back. These charts are drawn entirely from the tastings in your journal.
     </p>
   </div>
-  <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
-    <a class="button button--ghost" href="/passport"><Icon name="download" size={15} /> Beer passport</a>
-    <button class="button button--ghost" onclick={() => onNavigate('journal')}
-      ><Icon name="journal" size={15} /> Open journal</button
+  <div class="flex flex-wrap items-center gap-[9px]">
+    <a class="btn btn-ghost border border-base-content/15 bg-base-content/5" href="/passport"
+      ><Icon name="download" size={15} /> Beer passport</a
+    >
+    <button
+      class="btn btn-ghost border border-base-content/15 bg-base-content/5"
+      onclick={() => onNavigate('journal')}><Icon name="journal" size={15} /> Open journal</button
     >
   </div>
 </div>
 
-<div class="card archetype-card" style={`--archetype:${archetype.accent}`}>
-  <div class="archetype-identity">
-    <p class="eyebrow">Your palate archetype</p>
-    <h2>{archetype.name}</h2>
-    <p>{archetype.tagline}</p>
+<div
+  class="card mb-4 flex-row flex-wrap items-center gap-7 border px-[22px] py-5"
+  style={`--archetype:${archetype.accent}; border-color: color-mix(in srgb, var(--archetype) 30%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--archetype) 9%, var(--color-base-200)), var(--color-base-200));`}
+>
+  <div class="min-w-[220px] flex-1">
+    <p class="m-0 mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">
+      Your palate archetype
+    </p>
+    <h2 class="m-0 mb-1.5 font-display text-[23px] font-semibold tracking-[-0.5px]">{archetype.name}</h2>
+    <p class="m-0 text-[11px] leading-[1.7] text-base-content/60">{archetype.tagline}</p>
   </div>
-  <div class="archetype-axes">
+  <div class="grid w-[260px] max-w-full gap-[7px]">
     {#each archetype.axes as axis}
-      <div class="archetype-axis">
+      <div
+        class="grid grid-cols-[52px_1fr] items-center gap-[9px] font-mono text-[9px] uppercase tracking-[0.05em] text-base-content/40"
+      >
         <span>{axis.id}</span>
-        <div class="bar-track">
-          <div class="archetype-fill" style={`width:${Math.round(axis.value * 100)}%`}></div>
+        <div class="h-[7px] overflow-hidden rounded-full bg-base-content/5">
+          <div
+            class="h-full rounded-full"
+            style={`width:${Math.round(axis.value * 100)}%;background:linear-gradient(90deg,color-mix(in srgb, var(--archetype) 45%, transparent), var(--archetype))`}
+          ></div>
         </div>
       </div>
     {/each}
   </div>
 </div>
 
-<div class="insights-grid">
-  <div class="card panel insight-panel">
-    <div class="panel-title">
-      <h2>Most-noted flavours</h2>
-      <span>Across all tastings</span>
-    </div>
-    <div class="bar-list">
-      {#each flavorBars as item}
-        <div class="bar-row">
-          <span>{item.id}</span>
-          <div class="bar-track">
-            <div class="bar-fill" style={`width:${(item.count / maxCount) * 100}%`}></div>
-          </div>
-          <b>{item.count}</b>
-        </div>
-      {/each}
-    </div>
-  </div>
-
-  <div class="card panel insight-panel">
-    <div class="panel-title">
-      <h2>Styles you reach for</h2>
-      <span>By tasting count</span>
-    </div>
-    <div class="donut-wrap">
-      <DonutChart segments={styleSegments} size={156} />
-      <div class="donut-legend">
-        {#each styleSegments as segment}
-          <div><i style={`background:${segment.color}`}></i>{segment.label}<b>{segment.value}</b></div>
-        {/each}
+<div class="grid grid-cols-1 gap-4 min-[1080px]:grid-cols-2">
+  <div class="card min-h-[280px] border border-base-content/10 bg-base-200">
+    <div class="card-body gap-0 p-[22px]">
+      <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 font-display text-lg font-semibold">Most-noted flavours</h2>
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+          >Across all tastings</span
+        >
       </div>
-    </div>
-  </div>
-
-  <div class="card panel insight-panel">
-    <div class="panel-title">
-      <h2>How you score</h2>
-      <span>Score distribution</span>
-    </div>
-    <div class="bar-list">
-      {#each scoreBands as band}
-        <div class="bar-row">
-          <span>{band.label}</span>
-          <div class="bar-track">
-            <div
-              class="bar-fill"
-              style={`width:${store.tastings.length ? (band.value / store.tastings.length) * 100 : 0}%;background:linear-gradient(90deg,${band.color}88,${band.color})`}
-            ></div>
-          </div>
-          <b>{band.value}</b>
-        </div>
-      {/each}
-    </div>
-    <div class="insight-average">
-      <Rating score={store.avgScore} variant="hero" showLabel />
-    </div>
-    <p class="insight-note">
-      Your average score is <strong>{store.avgScore.toFixed(1)}</strong>. A generous palate usually means
-      you're noticing the small things.
-    </p>
-  </div>
-
-  <div class="card panel insight-panel">
-    <div class="panel-title">
-      <h2>Flavours that travel together</h2>
-      <span>Top pairings</span>
-    </div>
-    <div class="bar-list">
-      {#each pairings as [label, count]}
-        <div class="bar-row" style="grid-template-columns:1fr 28px">
-          <span style="color:var(--ink)">{label}</span>
-          <b>{count}</b>
-        </div>
-      {/each}
-    </div>
-    <p class="insight-note">
-      Your signature combination is <strong>{store.topFlavor}</strong> with a {store.topStyle.toLowerCase()} — a
-      useful starting point for your next pour.
-    </p>
-  </div>
-
-  <div class="card panel insight-panel">
-    <div class="panel-title">
-      <h2>Your top pours</h2>
-      <span>Averaged across repeats</span>
-    </div>
-    <div class="rank-list">
-      {#each ranked as pour, index (pour.id)}
-        <div class="rank-row">
-          <span class="rank-index">{index + 1}</span>
-          <span class="rank-name">{pour.name}</span>
-          <span class="rank-times">{pour.times}×</span>
-          <Rating score={pour.score} variant="compact" />
-        </div>
-      {:else}
-        <p class="insight-note">Log a few tastings and your favourites will appear here.</p>
-      {/each}
-    </div>
-  </div>
-</div>
-
-<div class="card duel-card">
-  <div class="panel-title">
-    <h2>Which did you prefer?</h2>
-    <span>{store.duels.length} {store.duels.length === 1 ? 'comparison' : 'comparisons'}</span>
-  </div>
-  {#if duelPair}
-    <p class="duel-prompt">Two pours from your journal. Pick the one you would reach for again.</p>
-    <div class="duel-options">
-      {#each duelPair as option (option.id)}
-        <button class="duel-option" onclick={() => vote(option.id)}>
-          <span class="duel-mark" style={`--mark:${typeAccent(option.type)}`}></span>
-          <strong>{option.name}</strong>
-          <small>{option.type} · {option.flavors.join(', ') || 'no flavours noted'}</small>
-          <Rating score={option.score} variant="compact" />
-        </button>
-      {/each}
-    </div>
-    <button class="button button--subtle button--small duel-skip" onclick={() => (duelSkip += 1)}>
-      Another pair
-    </button>
-    {#if ladder.length}
-      <div class="duel-ladder">
-        <h3>Your preference ladder</h3>
-        {#each ladder as entry (entry.id)}
-          <div class="duel-ladder-row">
-            <span>{entry.name}</span>
-            <small>{entry.wins}–{entry.losses}</small>
-            <div class="bar-track">
-              <div class="duel-fill" style={`width:${Math.round(entry.rate * 100)}%`}></div>
+      <div class="grid gap-[13px]">
+        {#each flavorBars as item}
+          <div
+            class="grid grid-cols-[92px_1fr_28px] items-center gap-3 text-[11px] max-sm:grid-cols-[76px_1fr_24px]"
+          >
+            <span class="truncate text-base-content/60">{item.id}</span>
+            <div class="h-[7px] overflow-hidden rounded-full bg-base-content/5">
+              <div
+                class="h-full rounded-full bg-linear-to-r from-primary to-accent transition-[width] duration-500"
+                style={`width:${(item.count / maxCount) * 100}%`}
+              ></div>
             </div>
+            <b class="text-right font-mono text-[11px] font-medium text-base-content">{item.count}</b>
           </div>
         {/each}
       </div>
-    {/if}
-  {:else}
-    <p class="insight-note">Log at least two tastings and you can start comparing them here.</p>
-  {/if}
+    </div>
+  </div>
+
+  <div class="card min-h-[280px] border border-base-content/10 bg-base-200">
+    <div class="card-body gap-0 p-[22px]">
+      <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 font-display text-lg font-semibold">Styles you reach for</h2>
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+          >By tasting count</span
+        >
+      </div>
+      <div class="flex flex-wrap items-center gap-[22px] max-sm:flex-col max-sm:items-stretch">
+        <div class="shrink-0"><DonutChart segments={styleSegments} size={156} /></div>
+        <div class="grid min-w-[160px] flex-1 gap-[9px]">
+          {#each styleSegments as segment}
+            <div class="flex items-center gap-2 text-[11px] text-base-content/60">
+              <i class="size-[9px] rounded-[3px]" style={`background:${segment.color}`}></i>{segment.label}<b
+                class="ml-auto font-mono text-base-content">{segment.value}</b
+              >
+            </div>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card min-h-[280px] border border-base-content/10 bg-base-200">
+    <div class="card-body gap-0 p-[22px]">
+      <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 font-display text-lg font-semibold">How you score</h2>
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+          >Score distribution</span
+        >
+      </div>
+      <div class="grid gap-[13px]">
+        {#each scoreBands as band}
+          <div
+            class="grid grid-cols-[92px_1fr_28px] items-center gap-3 text-[11px] max-sm:grid-cols-[76px_1fr_24px]"
+          >
+            <span class="truncate text-base-content/60">{band.label}</span>
+            <div class="h-[7px] overflow-hidden rounded-full bg-base-content/5">
+              <div
+                class="h-full rounded-full transition-[width] duration-500"
+                style={`width:${store.tastings.length ? (band.value / store.tastings.length) * 100 : 0}%;background:linear-gradient(90deg,${band.color}88,${band.color})`}
+              ></div>
+            </div>
+            <b class="text-right font-mono text-[11px] font-medium text-base-content">{band.value}</b>
+          </div>
+        {/each}
+      </div>
+      <div class="mb-3.5 mt-1 rounded-[11px] border border-base-content/10 bg-base-300/40 px-4 py-3.5">
+        <Rating score={store.avgScore} variant="hero" showLabel />
+      </div>
+      <p
+        class="mb-0 mt-[18px] border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
+      >
+        Your average score is <strong class="text-base-content">{store.avgScore.toFixed(1)}</strong>. A
+        generous palate usually means you're noticing the small things.
+      </p>
+    </div>
+  </div>
+
+  <div class="card min-h-[280px] border border-base-content/10 bg-base-200">
+    <div class="card-body gap-0 p-[22px]">
+      <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 font-display text-lg font-semibold">Flavours that travel together</h2>
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40">Top pairings</span
+        >
+      </div>
+      <div class="grid gap-[13px]">
+        {#each pairings as [label, count]}
+          <div class="grid grid-cols-[1fr_28px] items-center gap-3 text-[11px]">
+            <span class="truncate text-base-content">{label}</span>
+            <b class="text-right font-mono text-[11px] font-medium text-base-content">{count}</b>
+          </div>
+        {/each}
+      </div>
+      <p
+        class="mb-0 mt-[18px] border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
+      >
+        Your signature combination is <strong class="text-base-content">{store.topFlavor}</strong> with a
+        {store.topStyle.toLowerCase()} — a useful starting point for your next pour.
+      </p>
+    </div>
+  </div>
+
+  <div class="card min-h-[280px] border border-base-content/10 bg-base-200">
+    <div class="card-body gap-0 p-[22px]">
+      <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 font-display text-lg font-semibold">Your top pours</h2>
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+          >Averaged across repeats</span
+        >
+      </div>
+      <div class="mt-3.5 flex flex-col gap-[9px]">
+        {#each ranked as pour, index (pour.id)}
+          <div class="flex items-center gap-[9px] text-[11px]">
+            <span class="w-[18px] font-mono text-[11px] font-medium text-accent">{index + 1}</span>
+            <span class="flex-1 truncate text-base-content">{pour.name}</span>
+            <span class="font-mono text-[10px] text-base-content/40">{pour.times}×</span>
+            <Rating score={pour.score} variant="compact" />
+          </div>
+        {:else}
+          <p
+            class="m-0 border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
+          >
+            Log a few tastings and your favourites will appear here.
+          </p>
+        {/each}
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="card support-card">
-  <div>
-    <p class="eyebrow">Keep it pouring</p>
-    <h2>Hopnote stays free and on your device.</h2>
-    <p>If it has been useful, you can say thanks with a pint — no account, no tracking.</p>
+<div class="card mt-4 border border-base-content/10 bg-base-200">
+  <div class="card-body gap-0 px-[22px] py-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="m-0 font-display text-lg font-semibold">Which did you prefer?</h2>
+      <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+        >{store.duels.length} {store.duels.length === 1 ? 'comparison' : 'comparisons'}</span
+      >
+    </div>
+    {#if duelPair}
+      <p class="mb-3 mt-3 text-[11px] text-base-content/60">
+        Two pours from your journal. Pick the one you would reach for again.
+      </p>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {#each duelPair as option (option.id)}
+          <button
+            class="grid justify-items-start gap-[7px] rounded-[11px] border border-base-content/15 bg-base-content/5 p-4 text-left text-base-content transition hover:-translate-y-0.5 hover:border-primary/45 hover:bg-primary/5"
+            onclick={() => vote(option.id)}
+          >
+            <span class="size-2.5 rounded-full bg-[var(--mark)]" style={`--mark:${typeAccent(option.type)}`}
+            ></span>
+            <strong class="font-display text-[17px] font-semibold">{option.name}</strong>
+            <small class="text-[10px] leading-normal text-base-content/40">
+              {option.type} · {option.flavors.join(', ') || 'no flavours noted'}
+            </small>
+            <Rating score={option.score} variant="compact" />
+          </button>
+        {/each}
+      </div>
+      <button
+        class="btn btn-ghost btn-sm mt-3 self-start text-base-content/60"
+        onclick={() => (duelSkip += 1)}
+      >
+        Another pair
+      </button>
+      {#if ladder.length}
+        <div class="mt-5 border-t border-base-content/10 pt-4">
+          <h3 class="mb-[11px] mt-0 font-display text-sm font-semibold">Your preference ladder</h3>
+          {#each ladder as entry (entry.id)}
+            <div
+              class="mb-2 grid grid-cols-[130px_40px_1fr] items-center gap-2.5 text-[11px] max-sm:grid-cols-[100px_36px_1fr]"
+            >
+              <span class="truncate">{entry.name}</span>
+              <small class="font-mono text-[10px] text-base-content/40">{entry.wins}–{entry.losses}</small>
+              <div class="h-[5px] overflow-hidden rounded-full bg-base-content/5">
+                <div
+                  class="h-full rounded-full bg-linear-to-r from-primary/40 to-accent"
+                  style={`width:${Math.round(entry.rate * 100)}%`}
+                ></div>
+              </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    {:else}
+      <p
+        class="mb-0 mt-[18px] border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
+      >
+        Log at least two tastings and you can start comparing them here.
+      </p>
+    {/if}
   </div>
-  <a class="button button--ghost" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+</div>
+
+<div
+  class="card mt-4 flex-row flex-wrap items-center justify-between gap-[18px] border border-base-content/10 bg-base-200 px-[22px] py-[18px]"
+>
+  <div>
+    <p class="m-0 mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">
+      Keep it pouring
+    </p>
+    <h2 class="m-0 mb-1.5 font-display text-lg font-semibold tracking-[-0.3px]">
+      Hopnote stays free and on your device.
+    </h2>
+    <p class="m-0 text-[11px] text-base-content/60">
+      If it has been useful, you can say thanks with a pint — no account, no tracking.
+    </p>
+  </div>
+  <a
+    class="btn btn-ghost border border-base-content/15 bg-base-content/5"
+    href={SUPPORT_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
     <Icon name="heart" size={15} /> Buy me a pint
   </a>
 </div>

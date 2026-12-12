@@ -190,95 +190,159 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="modal-backdrop modal-backdrop--scanner" role="presentation" onclick={onClose}></div>
-<div class="modal modal--scanner" role="dialog" aria-modal="true" aria-labelledby="scan-title">
-  <button class="button button--subtle button--icon modal-close" aria-label="Close" onclick={onClose}>
+<div
+  class="modal-fade fixed inset-0 z-[65] bg-base-100/70 backdrop-blur-sm"
+  role="presentation"
+  onclick={onClose}
+></div>
+<div
+  class="modal-pop fixed left-1/2 top-1/2 z-[66] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-box border border-base-content/15 bg-base-200 p-5 shadow-2xl sm:p-8"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="scan-title"
+>
+  <button class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4" aria-label="Close" onclick={onClose}>
     <Icon name="close" size={18} />
   </button>
-  <p class="eyebrow">Barcode lookup</p>
-  <h2 id="scan-title">Scan a bottle</h2>
-  <p class="modal-sub">
+  <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">Barcode lookup</p>
+  <h2 id="scan-title" class="mb-1.5 mt-2 font-display text-[29px] font-semibold tracking-[-1px]">
+    Scan a bottle
+  </h2>
+  <p class="mb-[22px] mt-0 text-xs leading-relaxed text-base-content/60">
     Point the camera at the EAN on the label, or type the number by hand. We look it up in Open Food Facts and
     fill in what we can.
   </p>
 
-  <div class="scan-viewport" class:hidden={phase !== 'starting' && phase !== 'scanning'}>
+  <div
+    class="relative h-[210px] overflow-hidden rounded-xl border border-base-content/15 bg-[#0c130d]"
+    class:hidden={phase !== 'starting' && phase !== 'scanning'}
+  >
     <!-- svelte-ignore a11y_media_has_caption -->
-    <video bind:this={videoEl} autoplay playsinline muted></video>
-    <div class="scan-frame" aria-hidden="true"></div>
+    <video bind:this={videoEl} autoplay playsinline muted class="h-full w-full object-cover"></video>
+    <div
+      class="absolute inset-x-[46px] inset-y-[26px] rounded-[10px] border-2 border-primary/75 shadow-[0_0_0_100vmax_rgba(6,10,7,0.28)]"
+      aria-hidden="true"
+    ></div>
     {#if phase === 'starting' || phase === 'scanning'}
-      <p class="scan-overlay">{phase === 'starting' ? 'Starting the camera…' : 'Looking for a barcode…'}</p>
+      <p
+        class="absolute inset-x-0 bottom-3 m-0 text-center font-mono text-[11px] tracking-[0.04em] text-[#f3e3c0]"
+      >
+        {phase === 'starting' ? 'Starting the camera…' : 'Looking for a barcode…'}
+      </p>
     {/if}
   </div>
 
   {#if phase === 'looking-up'}
-    <div class="scan-status"><span class="scan-spinner"></span> Looking up {activeCode}…</div>
+    <div class="mt-[18px] flex items-center gap-2.5 text-xs text-base-content/60">
+      <span
+        class="size-4 animate-spin rounded-full border-2 border-primary/30 border-t-primary"
+        aria-hidden="true"
+      ></span>
+      Looking up {activeCode}…
+    </div>
   {/if}
 
   {#if phase === 'found' && product}
-    <div class="scan-product">
+    <div class="mt-4 flex items-center gap-3.5 rounded-xl border border-primary/35 bg-primary/[0.06] p-3.5">
       {#if product.image}
-        <img src={product.image} alt="" />
+        <img
+          src={product.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="size-16 flex-none rounded-lg bg-[#f7efe0] object-contain"
+        />
       {/if}
-      <div class="scan-product-copy">
-        <p class="eyebrow">{product.brand || 'Open Food Facts'}</p>
-        <h3>{product.name || 'Unnamed product'}</h3>
-        <p class="scan-product-meta">{product.quantity || 'Size unknown'} · EAN {activeCode}</p>
-        {#if message}<p class="scan-warning">{message}</p>{/if}
+      <div class="min-w-0">
+        <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">
+          {product.brand || 'Open Food Facts'}
+        </p>
+        <h3 class="mb-1 mt-[3px] text-[15px] font-semibold">{product.name || 'Unnamed product'}</h3>
+        <p class="m-0 font-mono text-[10px] text-base-content/40">
+          {product.quantity || 'Size unknown'} · EAN {activeCode}
+        </p>
+        {#if message}<p class="mb-0 mt-1.5 text-[10px] text-primary">{message}</p>{/if}
       </div>
     </div>
   {/if}
 
   {#if phase === 'missing' || phase === 'error'}
-    <div class="scan-result-note">
-      <strong>{phase === 'error' ? 'Lookup failed' : 'No match yet'}</strong>
-      <span>{message}</span>
-      <small>EAN {activeCode} will still be saved with your tasting.</small>
+    <div
+      class="mt-4 flex flex-col items-start gap-1 rounded-lg border border-base-content/10 bg-base-content/5 p-3.5 text-[11px]"
+    >
+      <strong class="text-xs">{phase === 'error' ? 'Lookup failed' : 'No match yet'}</strong>
+      <span class="text-base-content/60">{message}</span>
+      <small class="text-[10px] text-base-content/40"
+        >EAN {activeCode} will still be saved with your tasting.</small
+      >
     </div>
   {/if}
 
   {#if phase === 'manual' || phase === 'starting' || phase === 'scanning' || phase === 'looking-up'}
-    <form class="scan-manual" onsubmit={submitManual}>
-      <label for="scan-code">EAN on the label <small>8–14 digits</small></label>
-      <div class="scan-manual-row">
+    <form class="mt-[18px] grid gap-2 border-t border-base-content/15 pt-4" onsubmit={submitManual}>
+      <label for="scan-code" class="text-[11px] font-bold text-base-content/60"
+        >EAN on the label <small class="font-normal text-base-content/40">8–14 digits</small></label
+      >
+      <div class="flex gap-[9px]">
         <input
           id="scan-code"
+          class="min-w-0 flex-1 rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 font-mono text-xs text-base-content outline-none placeholder:text-base-content/35 focus:border-primary/50"
           inputmode="numeric"
           autocomplete="off"
           bind:value={manualCode}
           placeholder="e.g. 4006381333931"
         />
-        <button
-          type="submit"
-          class="button button--primary"
-          disabled={!manualCode.trim() || phase === 'looking-up'}
-        >
+        <button type="submit" class="btn btn-primary" disabled={!manualCode.trim() || phase === 'looking-up'}>
           Look up
         </button>
       </div>
       {#if !valid && manualCode}
-        <p class="hint">Check the digits — that code may not have a valid check digit.</p>
+        <p class="mb-0 mt-2 text-[10px] text-primary">
+          Check the digits — that code may not have a valid check digit.
+        </p>
       {/if}
-      {#if message && phase === 'manual'}<p class="hint">{message}</p>{/if}
+      {#if message && phase === 'manual'}<p class="mb-0 mt-2 text-[10px] text-primary">{message}</p>{/if}
     </form>
   {/if}
 
-  <div class="modal-actions">
+  <div class="mt-[22px] flex justify-end gap-2">
     {#if phase === 'found' || phase === 'missing' || phase === 'error'}
-      <button type="button" class="button button--subtle" onclick={again}>Scan another</button>
-      <button type="button" class="button button--primary" onclick={confirm}>
+      <button type="button" class="btn btn-ghost" onclick={again}>Scan another</button>
+      <button type="button" class="btn btn-primary" onclick={confirm}>
         <Icon name="plus" size={15} /> Add review
       </button>
     {:else}
-      <button type="button" class="button button--subtle" onclick={onClose}>Cancel</button>
-      <button
-        type="button"
-        class="button button--ghost"
-        onclick={startCamera}
-        disabled={phase === 'starting'}
-      >
+      <button type="button" class="btn btn-ghost" onclick={onClose}>Cancel</button>
+      <button type="button" class="btn btn-outline" onclick={startCamera} disabled={phase === 'starting'}>
         Use camera
       </button>
     {/if}
   </div>
 </div>
+
+<style>
+  .modal-fade {
+    animation: fade-in 0.2s ease both;
+  }
+  .modal-pop {
+    animation: pop-in 0.24s ease both;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-fade,
+    .modal-pop {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+    }
+  }
+</style>

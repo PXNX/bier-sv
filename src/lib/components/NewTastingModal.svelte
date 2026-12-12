@@ -88,29 +88,53 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="modal-backdrop" role="presentation" onclick={onClose}></div>
-<div class="modal" role="dialog" aria-modal="true" aria-labelledby="new-tasting-title">
-  <button class="button button--subtle button--icon modal-close" aria-label="Close" onclick={onClose}>
+<div
+  class="modal-fade fixed inset-0 z-50 bg-base-100/70 backdrop-blur-sm"
+  role="presentation"
+  onclick={onClose}
+></div>
+<div
+  class="modal-pop fixed left-1/2 top-1/2 z-[51] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[780px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-box border border-base-content/15 bg-base-200 p-5 shadow-2xl sm:p-8"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="new-tasting-title"
+>
+  <button class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4" aria-label="Close" onclick={onClose}>
     <Icon name="close" size={18} />
   </button>
-  <p class="eyebrow">{editing ? 'Your journal' : 'New tasting'}</p>
-  <h2 id="new-tasting-title">{editing ? 'Edit this memory' : 'Log a flavour memory'}</h2>
-  <p class="modal-sub">
+  <p class="font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">
+    {editing ? 'Your journal' : 'New tasting'}
+  </p>
+  <h2
+    id="new-tasting-title"
+    class="mt-2 pr-10 font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+  >
+    {editing ? 'Edit this memory' : 'Log a flavour memory'}
+  </h2>
+  <p class="mb-5 mt-1.5 max-w-2xl text-sm leading-relaxed text-base-content/60">
     {editing
       ? 'Adjust the flavours, score or note — the details you already saved stay in place.'
       : 'Start with the style, then pick every flavour that stood out. The numbers are optional — the taste is the point.'}
   </p>
 
   {#if draft.ean}
-    <div class="scan-chip">
-      {#if draft.image}<img src={draft.image} alt="" />{/if}
-      <div class="scan-chip-copy">
-        <strong>{draft.brewery || draft.name || 'Scanned bottle'}</strong>
-        <small>EAN {draft.ean}{draft.quantity ? ` · ${draft.quantity}` : ''}</small>
+    <div class="mb-4 flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+      {#if draft.image}<img
+          src={draft.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="size-9 flex-none rounded-md bg-[#f7efe0] object-contain"
+        />{/if}
+      <div class="grid min-w-0 flex-1 gap-0.5">
+        <strong class="truncate text-xs">{draft.brewery || draft.name || 'Scanned bottle'}</strong>
+        <small class="truncate font-mono text-[10px] text-base-content/40"
+          >EAN {draft.ean}{draft.quantity ? ` · ${draft.quantity}` : ''}</small
+        >
       </div>
       <button
         type="button"
-        class="button button--subtle button--icon"
+        class="btn btn-ghost btn-sm btn-circle"
         aria-label="Remove scanned product"
         title="Remove scanned product"
         onclick={clearScan}><Icon name="close" size={15} /></button
@@ -124,70 +148,112 @@
       submit();
     }}
   >
-    <div class="form-grid">
-      <div class="field">
-        <label for="tasting-name">Beer name <small>optional</small></label>
-        <input id="tasting-name" bind:value={draft.name} placeholder="e.g. Velvet Season" />
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-1.5">
+        <label class="mb-1 block text-xs font-bold text-base-content/60" for="tasting-name"
+          >Beer name <small class="font-normal text-base-content/40">optional</small></label
+        >
+        <input
+          id="tasting-name"
+          class="w-full rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 text-sm text-base-content outline-none placeholder:text-base-content/35 focus:border-primary/50"
+          bind:value={draft.name}
+          placeholder="e.g. Velvet Season"
+        />
       </div>
-      <div class="field">
-        <label for="tasting-type">Beer type</label>
-        <select id="tasting-type" bind:value={draft.type}>
+      <div class="grid gap-1.5">
+        <label class="mb-1 block text-xs font-bold text-base-content/60" for="tasting-type">Beer type</label>
+        <select
+          id="tasting-type"
+          class="w-full rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 text-sm text-base-content outline-none focus:border-primary/50"
+          bind:value={draft.type}
+        >
           {#each selectableTypes as type}<option value={type.id}>{type.label}</option>{/each}
         </select>
-        <small>{typeInfo.description}</small>
+        <small class="text-[10px] leading-relaxed text-base-content/40">{typeInfo.description}</small>
       </div>
     </div>
 
     {#if !editing}
-      <button type="button" class="scan-link" onclick={onScan} disabled={suspended}>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm mt-1 -ml-2 gap-1.5 text-accent"
+        onclick={onScan}
+        disabled={suspended}
+      >
         <Icon name="scan" size={14} /> Scan a bottle label
       </button>
     {/if}
 
-    <fieldset class="flavor-selector">
-      <legend>What did it taste like? <span>choose one or more</span></legend>
+    <fieldset class="mt-5 min-w-0">
+      <legend class="mb-2 text-xs font-bold text-base-content/60">
+        What did it taste like? <span class="font-normal text-base-content/40">choose one or more</span>
+      </legend>
       {#if suggestions.length}
-        <div class="suggested-flavors">
-          <span>{draft.flavors.length ? 'Goes with your picks' : 'Common in this style'}</span>
+        <div
+          class="mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-primary/25 bg-primary/5 px-2.5 py-2"
+        >
+          <span class="mr-0.5 font-mono text-[9px] uppercase tracking-[0.07em] text-base-content/40"
+            >{draft.flavors.length ? 'Goes with your picks' : 'Common in this style'}</span
+          >
           {#each suggestions as id}
-            <button type="button" class="chip" onclick={() => toggleFlavor(id)}>
-              <i class="dot" style={`--chip-dot:${flavorAccent(id)}`}></i>{id}
+            <button
+              type="button"
+              class="badge badge-sm gap-1.5 border-base-content/15 bg-base-content/5 px-2 py-1 text-[10px] font-semibold text-base-content/60 hover:border-primary/40 hover:text-base-content"
+              onclick={() => toggleFlavor(id)}
+            >
+              <i class="size-1.5 rounded-full bg-[var(--chip-dot)]" style={`--chip-dot:${flavorAccent(id)}`}
+              ></i>{id}
             </button>
           {/each}
         </div>
       {/if}
-      <div class="flavor-options">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {#each flavors as flavor}
           <button
             type="button"
-            class="flavor-option"
-            class:on={draft.flavors.includes(flavor.id)}
+            class="rounded-lg border px-3 py-2.5 text-left transition-colors {draft.flavors.includes(
+              flavor.id,
+            )
+              ? 'border-primary/60 bg-primary/15 text-base-content'
+              : 'border-base-content/10 bg-base-content/5 text-base-content/60 hover:border-primary/40'}"
             onclick={() => toggleFlavor(flavor.id)}
           >
-            <strong>{flavor.id}</strong>
-            <small>{flavor.hint}</small>
+            <strong class="block text-[11px]">{flavor.id}</strong>
+            <small class="mt-0.5 block text-[9px] text-base-content/40">{flavor.hint}</small>
           </button>
         {/each}
       </div>
-      {#if !draft.flavors.length}<p class="hint">Pick at least one flavour to save this tasting.</p>{/if}
+      {#if !draft.flavors.length}
+        <p class="mt-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+          Pick at least one flavour to save this tasting.
+        </p>
+      {/if}
     </fieldset>
 
-    <div class="field score-field">
-      <span class="field-label">Flavour score</span>
+    <div class="mt-5 grid gap-1.5">
+      <span class="mb-1 block text-xs font-bold text-base-content/60">Flavour score</span>
       <RatingInput bind:value={draft.score} />
     </div>
 
-    <div class="field">
-      <label for="tasting-notes">Tasting note <small>optional</small></label>
-      <textarea id="tasting-notes" bind:value={draft.notes} placeholder="What made this one memorable?"
-      ></textarea>
+    <div class="mt-4 grid gap-1.5">
+      <label class="mb-1 block text-xs font-bold text-base-content/60" for="tasting-notes"
+        >Tasting note <small class="font-normal text-base-content/40">optional</small></label
+      >
+      <textarea
+        id="tasting-notes"
+        class="min-h-24 w-full rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 text-sm leading-relaxed text-base-content outline-none placeholder:text-base-content/35 focus:border-primary/50"
+        bind:value={draft.notes}
+        placeholder="What made this one memorable?"></textarea>
     </div>
 
-    <div class="form-grid detail-fields">
-      <div class="field">
-        <label for="tasting-price">Shop price <small>optional</small></label>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-1.5">
+        <label class="mb-1 block text-xs font-bold text-base-content/60" for="tasting-price"
+          >Shop price <small class="font-normal text-base-content/40">optional</small></label
+        >
         <input
           id="tasting-price"
+          class="w-full rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 text-sm text-base-content outline-none placeholder:text-base-content/35 focus:border-primary/50"
           type="number"
           min="0"
           step="0.01"
@@ -195,12 +261,17 @@
           bind:value={draft.price}
           placeholder="3.50"
         />
-        <small>What you paid for the bottle or can in a shop — not a bar or restaurant price.</small>
+        <small class="text-[10px] leading-relaxed text-base-content/40"
+          >What you paid for the bottle or can in a shop — not a bar or restaurant price.</small
+        >
       </div>
-      <div class="field">
-        <label for="tasting-abv">Strength <small>optional</small></label>
+      <div class="grid gap-1.5">
+        <label class="mb-1 block text-xs font-bold text-base-content/60" for="tasting-abv"
+          >Strength <small class="font-normal text-base-content/40">optional</small></label
+        >
         <input
           id="tasting-abv"
+          class="w-full rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 text-sm text-base-content outline-none placeholder:text-base-content/35 focus:border-primary/50"
           type="number"
           min="0"
           max="100"
@@ -212,12 +283,32 @@
       </div>
     </div>
 
-    <div class="modal-actions">
-      <button type="button" class="button button--subtle" onclick={onClose}>Cancel</button>
-      <button type="submit" class="button button--primary" disabled={!draft.flavors.length}>
+    <div class="mt-6 flex flex-wrap justify-end gap-2">
+      <button type="button" class="btn btn-ghost" onclick={onClose}>Cancel</button>
+      <button type="submit" class="btn btn-primary" disabled={!draft.flavors.length}>
         <Icon name={editing ? 'check' : 'plus'} size={15} />
         {editing ? 'Save changes' : 'Save tasting'}
       </button>
     </div>
   </form>
 </div>
+
+<style>
+  .modal-fade {
+    animation: fade-in 0.2s ease both;
+  }
+  .modal-pop {
+    animation: pop-in 0.24s ease both;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+</style>

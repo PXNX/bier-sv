@@ -15,77 +15,55 @@
   });
 </script>
 
-<div class="pour-overlay" role="status" aria-live="polite">
-  <div class="pour-card">
-    <div class="pour-stage">
-      <span class="pour-spark pour-spark--a" aria-hidden="true"><Icon name="spark" size={16} /></span>
-      <span class="pour-spark pour-spark--b" aria-hidden="true"><Icon name="spark" size={12} /></span>
-      <span class="pour-spark pour-spark--c" aria-hidden="true"><Icon name="hop" size={16} /></span>
+<div
+  class="celebrate-overlay pointer-events-none fixed inset-0 z-[68] grid place-items-center bg-black/30 backdrop-blur-[2px]"
+  role="status"
+  aria-live="polite"
+>
+  <div
+    class="celebrate-card rounded-[18px] border border-primary/30 bg-base-200/95 px-[26px] pb-[22px] pt-[18px] text-center shadow-[0_24px_70px_rgba(0,0,0,0.45)]"
+  >
+    <div class="relative mx-auto mb-1.5 h-[142px] w-[100px]">
+      <span class="spark spark-a absolute text-primary" aria-hidden="true"
+        ><Icon name="spark" size={16} /></span
+      >
+      <span class="spark spark-b absolute text-primary" aria-hidden="true"
+        ><Icon name="spark" size={12} /></span
+      >
+      <span class="spark spark-c absolute text-primary" aria-hidden="true"><Icon name="hop" size={16} /></span
+      >
       <BeerGlass beer={glass} size="drawer" pouring />
     </div>
-    <p class="pour-title">Cheers — logged!</p>
-    <p class="pour-sub">{beer.name}</p>
+    <p class="m-0 font-display text-xl tracking-[-0.4px]">Cheers — logged!</p>
+    <p class="mt-1 text-[11px] text-base-content/60">{beer.name}</p>
   </div>
 </div>
 
 <style>
-  .pour-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 68;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-    background: rgba(6, 10, 7, 0.32);
-    backdrop-filter: blur(2px);
+  .celebrate-overlay {
     animation: pour-fade 0.22s ease both;
   }
-  .pour-card {
-    padding: 18px 26px 22px;
-    text-align: center;
-    border: 1px solid rgba(224, 162, 60, 0.3);
-    border-radius: 18px;
-    background: rgba(32, 44, 36, 0.96);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  .celebrate-card {
     animation: pour-rise 0.4s cubic-bezier(0.18, 0.9, 0.3, 1.2) both;
   }
-  .pour-stage {
-    position: relative;
-    width: 100px;
-    height: 142px;
-    margin: 0 auto 6px;
-  }
-  .pour-spark {
-    position: absolute;
-    color: var(--amber, #e0a23c);
+  .spark {
     opacity: 0;
     animation: pour-spark 1.4s ease-out both;
   }
-  .pour-spark--a {
+  .spark-a {
     top: 8px;
     left: -30px;
     animation-delay: 0.5s;
   }
-  .pour-spark--b {
+  .spark-b {
     top: 34px;
     right: -26px;
     animation-delay: 0.72s;
   }
-  .pour-spark--c {
+  .spark-c {
     top: -12px;
     right: 2px;
     animation-delay: 0.95s;
-  }
-  .pour-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 20px;
-    letter-spacing: -0.4px;
-  }
-  .pour-sub {
-    margin: 4px 0 0;
-    color: var(--muted, #9aa79a);
-    font-size: 11px;
   }
   @keyframes pour-fade {
     from {
@@ -119,13 +97,13 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pour-overlay,
-    .pour-card,
-    .pour-spark {
+    .celebrate-overlay,
+    .celebrate-card,
+    .spark {
       animation-duration: 0.01ms;
       animation-iteration-count: 1;
     }
-    .pour-spark {
+    .spark {
       opacity: 0;
     }
   }

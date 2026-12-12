@@ -58,3 +58,12 @@
     letter-spacing="1">TASTINGS</text
   >
 </svg>
+
+<style>
+  .donut-segment {
+    filter: drop-shadow(0 0 5px rgba(224, 162, 60, 0.18));
+    transition:
+      stroke-dasharray 0.6s ease,
+      stroke-dashoffset 0.6s ease;
+  }
+</style>

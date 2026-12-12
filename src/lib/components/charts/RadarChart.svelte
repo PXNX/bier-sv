@@ -81,3 +81,9 @@
   {/each}
   <circle cx={c} cy={c} r="2" fill="rgba(242,201,120,0.7)" />
 </svg>
+
+<style>
+  .radar-shape {
+    filter: drop-shadow(0 0 8px rgba(224, 162, 60, 0.35));
+  }
+</style>

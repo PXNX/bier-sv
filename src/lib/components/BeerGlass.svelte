@@ -184,3 +184,153 @@
   {#if cfg.base}<path class="glass-base" d={cfg.base} />{/if}
   {#if cfg.handle}<path class="glass-handle" d={cfg.handle} />{/if}
 </svg>
+
+<style>
+  .beer-glass {
+    display: block;
+    overflow: visible;
+  }
+  .beer-glass.glass-mini {
+    width: 72px;
+    height: 100px;
+    filter: drop-shadow(4px 7px 7px rgba(0, 0, 0, 0.22));
+  }
+  .beer-glass.glass-drawer {
+    width: 100px;
+    height: 140px;
+    filter: drop-shadow(6px 10px 10px rgba(0, 0, 0, 0.28));
+  }
+  .glass-shadow {
+    fill: var(--accent);
+    opacity: 0.22;
+    filter: blur(4px);
+  }
+  .glass-body {
+    fill: rgba(255, 255, 255, 0.05);
+    stroke: rgba(255, 249, 230, 0.62);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+  .glass-rim {
+    fill: none;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    opacity: 0.8;
+  }
+  .glass-liquid {
+    opacity: 0.96;
+  }
+  .glass-surface {
+    fill: rgba(255, 250, 230, 0.3);
+  }
+  .glass-foam {
+    opacity: 0.98;
+  }
+  .glass-foam-bubble {
+    fill: rgba(255, 253, 240, 0.9);
+  }
+  .glass-droplet {
+    fill: rgba(255, 255, 255, 0.34);
+  }
+  .glass-shine {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.34);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+  }
+  .glass-shine--thin {
+    stroke-width: 1.6;
+    opacity: 0.55;
+  }
+  .glass-stem,
+  .glass-handle,
+  .glass-base {
+    fill: none;
+    stroke: rgba(255, 249, 230, 0.8);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .glass-bubble {
+    fill: rgba(255, 248, 218, 0.78);
+    animation: glass-bubble-rise 3.4s ease-in infinite;
+  }
+  @keyframes glass-bubble-rise {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(-62px);
+      opacity: 0;
+    }
+  }
+  .beer-glass.pouring .glass-liquid {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: glass-fill 1.05s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  }
+  .beer-glass.pouring .glass-pour-stream {
+    fill: rgba(240, 198, 111, 0.85);
+    transform-box: fill-box;
+    transform-origin: top;
+    animation: glass-stream 1.05s ease both;
+  }
+  .beer-glass.pouring .glass-foam {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glass-foam-pop 0.5s 0.9s ease both;
+  }
+  @keyframes glass-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes glass-stream {
+    0% {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+    16% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+    82% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scaleY(1);
+    }
+  }
+  @keyframes glass-foam-pop {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    70% {
+      transform: scale(1.14);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beer-glass.pouring .glass-liquid,
+    .beer-glass.pouring .glass-pour-stream,
+    .beer-glass.pouring .glass-foam,
+    .glass-bubble {
+      animation: none;
+    }
+    .glass-bubble {
+      opacity: 0.4;
+    }
+  }
+</style>

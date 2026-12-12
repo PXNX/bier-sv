@@ -15,177 +15,179 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="modal-backdrop" role="presentation" onclick={onClose}></div>
-<div class="modal modal--settings" role="dialog" aria-modal="true" aria-labelledby="notify-title">
-  <button class="button button--subtle button--icon modal-close" aria-label="Close" onclick={onClose}>
+<div
+  class="modal-fade fixed inset-0 z-50 bg-base-100/70 backdrop-blur-sm"
+  role="presentation"
+  onclick={onClose}
+></div>
+<div
+  class="modal-pop fixed left-1/2 top-1/2 z-[51] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-box border border-base-content/15 bg-base-200 p-5 shadow-2xl sm:p-8"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="notify-title"
+>
+  <button class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4" aria-label="Close" onclick={onClose}>
     <Icon name="close" size={18} />
   </button>
-  <p class="eyebrow">Gentle nudges</p>
-  <h2 id="notify-title">Notifications</h2>
-  <p class="modal-sub">
+  <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">Gentle nudges</p>
+  <h2 id="notify-title" class="mb-1.5 mt-2 font-display text-[29px] font-semibold tracking-[-1px]">
+    Notifications
+  </h2>
+  <p class="mb-[22px] mt-0 text-xs leading-relaxed text-base-content/60">
     Hopnote has no server — these reminders are scheduled on your device. Nothing about your journal is sent
     anywhere.
   </p>
 
   {#if !notificationState.supported}
-    <div class="notify-note">
+    <div
+      class="flex flex-col items-start gap-1.5 rounded-lg border border-base-content/10 bg-base-content/5 p-3 text-xs"
+    >
       <strong>Not available here</strong>
-      <span>This browser does not support desktop notifications.</span>
+      <span class="text-[11px] leading-relaxed text-base-content/60"
+        >This browser does not support desktop notifications.</span
+      >
     </div>
   {:else if notificationState.permission === 'denied'}
-    <div class="notify-note">
+    <div
+      class="flex flex-col items-start gap-1.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs"
+    >
       <strong>Blocked in browser settings</strong>
-      <span>Allow notifications for this site in your browser, then come back to switch them on.</span>
+      <span class="text-[11px] leading-relaxed text-base-content/60"
+        >Allow notifications for this site in your browser, then come back to switch them on.</span
+      >
     </div>
   {:else if notificationState.permission !== 'granted'}
-    <div class="notify-note">
+    <div
+      class="flex flex-col items-start gap-1.5 rounded-lg border border-base-content/10 bg-base-content/5 p-3 text-xs"
+    >
       <strong>Turn on gentle nudges?</strong>
-      <span>Get a small note when a tasting is saved, a scan succeeds, or at your chosen time each day.</span>
+      <span class="text-[11px] leading-relaxed text-base-content/60"
+        >Get a small note when a tasting is saved, a scan succeeds, or at your chosen time each day.</span
+      >
     </div>
-    <button class="button button--primary notify-enable" onclick={requestNotifications}>
+    <button class="btn btn-primary mt-3.5" onclick={requestNotifications}>
       <Icon name="bell" size={15} /> Allow notifications
     </button>
   {:else}
-    <div class="notify-list">
-      <label class="switch-row">
-        <span>
-          <strong>Keep notifications on</strong>
-          <small>Master switch for all nudges.</small>
+    <div class="grid gap-1">
+      <label
+        class="flex cursor-pointer items-center justify-between gap-3.5 border-b border-base-content/10 py-[11px]"
+      >
+        <span class="grid gap-[3px]">
+          <strong class="text-xs font-semibold">Keep notifications on</strong>
+          <small class="text-[10px] text-base-content/40">Master switch for all nudges.</small>
         </span>
         <input
           type="checkbox"
+          class="peer sr-only"
           checked={notificationState.prefs.enabled}
           onchange={(event) => setNotificationPref('enabled', event.currentTarget.checked)}
         />
+        <span
+          class="relative h-5 w-9 flex-none rounded-full bg-base-content/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-base-100 after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-primary"
+        ></span>
       </label>
-      <label class="switch-row">
-        <span>
-          <strong>Saved tastings</strong>
-          <small>A quick cheer when a pour lands in your journal.</small>
+      <label
+        class="flex cursor-pointer items-center justify-between gap-3.5 border-b border-base-content/10 py-[11px]"
+      >
+        <span class="grid gap-[3px]">
+          <strong class="text-xs font-semibold">Saved tastings</strong>
+          <small class="text-[10px] text-base-content/40"
+            >A quick cheer when a pour lands in your journal.</small
+          >
         </span>
         <input
           type="checkbox"
+          class="peer sr-only"
           checked={notificationState.prefs.saved}
           onchange={(event) => setNotificationPref('saved', event.currentTarget.checked)}
         />
+        <span
+          class="relative h-5 w-9 flex-none rounded-full bg-base-content/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-base-100 after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-primary"
+        ></span>
       </label>
-      <label class="switch-row">
-        <span>
-          <strong>Barcode lookups</strong>
-          <small>Confirm when Open Food Facts finds your bottle.</small>
+      <label
+        class="flex cursor-pointer items-center justify-between gap-3.5 border-b border-base-content/10 py-[11px]"
+      >
+        <span class="grid gap-[3px]">
+          <strong class="text-xs font-semibold">Barcode lookups</strong>
+          <small class="text-[10px] text-base-content/40"
+            >Confirm when Open Food Facts finds your bottle.</small
+          >
         </span>
         <input
           type="checkbox"
+          class="peer sr-only"
           checked={notificationState.prefs.scans}
           onchange={(event) => setNotificationPref('scans', event.currentTarget.checked)}
         />
+        <span
+          class="relative h-5 w-9 flex-none rounded-full bg-base-content/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-base-100 after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-primary"
+        ></span>
       </label>
-      <label class="switch-row">
-        <span>
-          <strong>Daily tasting reminder</strong>
-          <small>A nudge at the time you choose.</small>
+      <label
+        class="flex cursor-pointer items-center justify-between gap-3.5 border-b border-base-content/10 py-[11px]"
+      >
+        <span class="grid gap-[3px]">
+          <strong class="text-xs font-semibold">Daily tasting reminder</strong>
+          <small class="text-[10px] text-base-content/40">A nudge at the time you choose.</small>
         </span>
         <input
           type="checkbox"
+          class="peer sr-only"
           checked={notificationState.prefs.reminder}
           onchange={(event) => setNotificationPref('reminder', event.currentTarget.checked)}
         />
+        <span
+          class="relative h-5 w-9 flex-none rounded-full bg-base-content/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-base-100 after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-primary"
+        ></span>
       </label>
       {#if notificationState.prefs.reminder}
-        <label class="notify-time">
+        <label class="mt-3 flex items-center justify-between text-[11px] text-base-content/60">
           Remind me at
           <input
             type="time"
+            class="h-7 w-auto rounded-field border border-base-content/15 bg-base-content/5 px-2 font-mono text-xs outline-none focus:border-primary/50"
             value={notificationState.prefs.reminderTime}
             onchange={(event) => setNotificationPref('reminderTime', event.currentTarget.value)}
           />
         </label>
       {/if}
     </div>
-    <p class="notify-foot">
+    <p class="mb-0 mt-3.5 text-[10px] leading-relaxed text-base-content/40">
       The daily reminder fires while Hopnote is open. On supported Android browsers it can also arrive in the
       background.
     </p>
   {/if}
 
-  <div class="modal-actions">
-    <button type="button" class="button button--subtle" onclick={onClose}>Done</button>
+  <div class="mt-[22px] flex justify-end gap-2">
+    <button type="button" class="btn btn-ghost" onclick={onClose}>Done</button>
   </div>
 </div>
 
 <style>
-  .modal--settings {
-    width: min(480px, calc(100% - 28px));
+  .modal-fade {
+    animation: fade-in 0.2s ease both;
   }
-  .notify-note {
-    display: grid;
-    gap: 5px;
-    padding: 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.025);
-    font-size: 12px;
+  .modal-pop {
+    animation: pop-in 0.24s ease both;
   }
-  .notify-note span {
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.6;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
-  .notify-enable {
-    margin-top: 14px;
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
   }
-  .notify-list {
-    display: grid;
-    gap: 4px;
-  }
-  .switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--line-strong);
-    cursor: pointer;
-  }
-  .switch-row span {
-    display: grid;
-    gap: 3px;
-  }
-  .switch-row strong {
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .switch-row small {
-    color: var(--faint);
-    font-size: 10px;
-  }
-  .switch-row input {
-    flex: none;
-    width: 17px;
-    height: 17px;
-    accent-color: var(--amber);
-  }
-  .notify-time {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 12px;
-    color: var(--muted);
-    font-size: 11px;
-  }
-  .notify-time input {
-    padding: 7px 9px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    outline: 0;
-    background: rgba(255, 255, 255, 0.035);
-    color: var(--ink);
-    font: 12px var(--font-mono);
-  }
-  .notify-foot {
-    margin: 14px 0 0;
-    color: var(--faint);
-    font-size: 10px;
-    line-height: 1.6;
+  @media (prefers-reduced-motion: reduce) {
+    .modal-fade,
+    .modal-pop {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+    }
   }
 </style>
