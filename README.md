@@ -4,15 +4,16 @@
 
 ## What's inside
 
-| View     | What it does                                                                                                                                                                                       |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview | A personal dashboard: tasting count, average score, favourite style and signature flavour, a radar chart of your flavour fingerprint, and recent pours.                                            |
-| Discover | A searchable board of beer styles and flavours. Filter by beer type, combine up to twelve flavour descriptors, sort the results, save favourites, and open a detail drawer with a flavour profile. |
-| Journal  | A searchable, sortable record of every tasting, with notes and the option to delete an entry.                                                                                                      |
-| Saved    | Your shortlist of saved pours, always one tap away.                                                                                                                                                |
-| Insights | Charts built from your journal: flavour frequency, style distribution, score spread and common flavour pairings.                                                                                   |
+| View      | What it does                                                                                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview  | A personal dashboard: tasting count, average score, favourite style and signature flavour, a radar chart of your flavour fingerprint, and recent pours.                                            |
+| Discover  | A searchable board of beer styles and flavours. Filter by beer type, combine up to twelve flavour descriptors, sort the results, save favourites, and open a detail drawer with a flavour profile. |
+| Journal   | A searchable, sortable record of every tasting, with notes and the option to delete an entry.                                                                                                      |
+| Saved     | Your shortlist of saved pours, always one tap away.                                                                                                                                                |
+| Insights  | Charts built from your journal: flavour frequency, style distribution, score spread and common flavour pairings.                                                                                   |
+| Changelog | Every release, newest first, with what was added, improved or fixed.                                                                                                                               |
 
-Each view has a real path — `/`, `/discover`, `/journal`, `/saved` and `/insights` — so links can be shared and pages survive a reload. Old `?view=` links are redirected to their matching path. Unknown paths show a themed 404, and a boundary around the views shows a themed error state if rendering fails; `public/404.html` and `public/500.html` are the matching static fallbacks.
+Each view has a real path — `/`, `/discover`, `/journal`, `/saved`, `/insights` and `/changelog` — so links can be shared and pages survive a reload. Old `?view=` links are redirected to their matching path. Unknown paths show a themed 404, and a boundary around the views shows a themed error state if rendering fails; `public/404.html` and `public/500.html` are the matching static fallbacks.
 
 New tastings are added through a focused dialog: pick a style, choose the flavours you noticed, set a score on a draggable row of five pint glasses and write an optional note. You can also scan the EAN on a bottle or can — the **Scan** button in the top bar opens the camera (or a manual entry field where live scanning is unavailable), looks the code up in the public [Open Food Facts](https://world.openfoodfacts.org/) catalogue and prefills the beer name, brewery, style and product image. Unknown codes and offline lookups still work: the EAN is saved with the tasting and you fill in the rest yourself. No product data is ever sent anywhere — the lookup is a read-only GET, and your journal stays in `localStorage`. Data is reflected across the dashboard, charts and discovery board.
 
@@ -50,7 +51,7 @@ bun run preview
 
 ### Quality checks
 
-TypeScript 6.0.3 is the source language: helpers are `.ts`, rune-based state is `.svelte.ts`, and every component uses `<script lang="ts">`. Use `bun run check` (SvelteKit sync + `svelte-check`) for a full typecheck. Linting and formatting use Bun's built-in tools, configured in `bunfig.toml`:
+TypeScript 6.0.3 is the source language: helpers are `.ts`, rune-based state is `.svelte.ts`, and every component uses `<script lang="ts">`. Use `bun run check` (SvelteKit sync + `svelte-check`) for a full typecheck. Every script runs through `bun --smol` to keep memory use down on small machines. Linting and formatting use Bun's built-in tools, configured in `bunfig.toml`:
 
 ```bash
 bun run check      # typecheck TS, Svelte components and routes
@@ -85,6 +86,7 @@ src/
 ├─ sw.ts                   TypeScript service worker source
 ├─ routes/
 │  ├─ +layout.svelte       sidebar, top bar, dialogs, install prompt
+│  ├─ changelog/           release notes page
 │  ├─ +layout.ts           prerender + client-only rendering
 │  ├─ +page.svelte         Overview
 │  ├─ discover/            Discover board
@@ -93,11 +95,12 @@ src/
 │  ├─ insights/            analytics
 │  └─ +error.svelte        themed 404 / error page
 └─ lib/
-   ├─ data/                typed beer types, flavours, brewery catalogue, helpers
+   ├─ data/                typed beer types, flavours, brewery catalogue, changelog, helpers
 ├─ types.ts             shared Beer, Tasting and product types
-   ├─ store/               reactive state, localStorage and UI state
+   ├─ store/               reactive state, localStorage adapter, journal statistics and UI state
+   ├─ test/                shared test doubles (memory storage, fetch/time mocks, rune preload)
    ├─ pwa/                 install prompt logic and banner component
-   ├─ components/          shared UI (icons, glassware, cards, dialogs, drawer)
+   ├─ components/          shared UI (icons, glassware, cards, calendar, dialogs, drawer)
    │  └─ charts/           hand-rolled SVG radar and donut charts
    ├─ views/               one component per screen
    └─ styles/theme.css     design tokens, layout and component styles
@@ -107,4 +110,4 @@ Root-level config: `vite.config.js` (SvelteKit 3 plugin, static adapter, `#lib` 
 
 ## Stack
 
-SvelteKit 3 + Svelte 5 (runes) + Vite 8. The app is fully client-rendered and prerendered to static files, so there is no server at runtime. Source is written in TypeScript 6.0.3 (pinned); all other dependencies track the latest stable releases. Typechecking uses `svelte-check`. Charts, icons and glassware are hand-rolled SVG — no chart or icon dependencies. Route pages are thin wrappers over the view components and a shared state module.
+SvelteKit 3 + Svelte 5 (runes) + Vite 8, styled with Tailwind CSS 4 and daisyUI 5 on a custom dark "hopnote" theme. The app is fully client-rendered and prerendered to static files, so there is no server at runtime. Source is written in TypeScript 6.0.3 (pinned); all other dependencies track the latest stable releases. Typechecking uses `svelte-check`; unit tests use `bun test` with the shared doubles in `src/lib/test/`. Charts, icons and glassware are hand-rolled SVG. Route pages are thin wrappers over the view components and a shared state module.
