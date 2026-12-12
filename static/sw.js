@@ -2,7 +2,7 @@
 /// <reference lib="webworker" />
 /* Hopnote service worker — cached shell, offline beer lookups and local notifications. */
 const sw = self;
-const VERSION = 'hopnote-v2';
+const VERSION = 'hopnote-v3';
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
 const SHELL = [
@@ -14,6 +14,8 @@ const SHELL = [
   '/journal.html',
   '/saved.html',
   '/insights.html',
+  '/passport.html',
+  '/changelog.html',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/favicon-32.png',

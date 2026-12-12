@@ -6,7 +6,7 @@ const sw = self as unknown as ServiceWorkerGlobalScope & {
   addEventListener(type: 'periodicSync', listener: (event: PeriodicSyncEvent) => void): void;
 };
 
-const VERSION = 'hopnote-v2';
+const VERSION = 'hopnote-v3';
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
 
@@ -19,6 +19,8 @@ const SHELL = [
   '/journal.html',
   '/saved.html',
   '/insights.html',
+  '/passport.html',
+  '/changelog.html',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/favicon-32.png',
