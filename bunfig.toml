@@ -1,3 +1,7 @@
+[test]
+# Rune + localStorage stand-ins so `.svelte.ts` stores can be tested with plain Bun.
+preload = ["./src/lib/test/runes.ts"]
+
 [lint]
 # Svelte 5 runes are compiler globals, not undefined variables.
 [lint.globals]
