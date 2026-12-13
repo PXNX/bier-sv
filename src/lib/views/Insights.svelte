@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import DonutChart from '../components/charts/DonutChart.svelte';
   import Icon from '../components/Icon.svelte';
   import { flavorAccent, typeAccent } from '../data/beers.ts';
@@ -16,12 +17,12 @@
 
   let ranked = $derived(topPours(store.tastings));
   let archetype = $derived(paletteArchetype(store.tastings));
-  let duelSkip = $state(0);
-  let duelPair = $derived.by(() => {
-    duelSkip;
-    return pickDuel(store.tastings, store.duels);
-  });
+  let duelPair = $state(untrack(() => pickDuel(store.tastings, store.duels)));
   let ladder = $derived(duelStats(store.duels, store.tastings).slice(0, 5));
+
+  function nextDuel(): void {
+    duelPair = pickDuel(store.tastings, store.duels);
+  }
 
   function vote(winnerId: string): void {
     if (!duelPair) return;
@@ -29,6 +30,7 @@
     const loser = duelPair[0].id === winnerId ? duelPair[1] : duelPair[0];
     store.recordDuel(winner.id, loser.id);
     notify(`You preferred ${winner.name}`);
+    nextDuel();
   }
   let flavorBars = $derived(store.flavorCounts.filter((item) => item.count > 0).slice(0, 8));
   let maxCount = $derived(Math.max(1, ...flavorBars.map((item) => item.count)));
@@ -112,7 +114,7 @@
   <div class="grid w-[260px] max-w-full gap-[7px]">
     {#each archetype.axes as axis}
       <div
-        class="grid grid-cols-[52px_1fr] items-center gap-[9px] font-mono text-[9px] uppercase tracking-[0.05em] text-base-content/40"
+        class="grid grid-cols-[52px_1fr] items-center gap-[9px] font-mono text-[9px] uppercase tracking-[0.05em] text-base-content/55"
       >
         <span>{axis.id}</span>
         <div class="h-[7px] overflow-hidden rounded-full bg-base-content/5">
@@ -131,7 +133,7 @@
     <div class="card-body gap-0 p-[22px]">
       <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
         <h2 class="m-0 font-display text-lg font-semibold">Most-noted flavours</h2>
-        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55"
           >Across all tastings</span
         >
       </div>
@@ -158,7 +160,7 @@
     <div class="card-body gap-0 p-[22px]">
       <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
         <h2 class="m-0 font-display text-lg font-semibold">Styles you reach for</h2>
-        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55"
           >By tasting count</span
         >
       </div>
@@ -181,7 +183,7 @@
     <div class="card-body gap-0 p-[22px]">
       <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
         <h2 class="m-0 font-display text-lg font-semibold">How you score</h2>
-        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55"
           >Score distribution</span
         >
       </div>
@@ -217,7 +219,7 @@
     <div class="card-body gap-0 p-[22px]">
       <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
         <h2 class="m-0 font-display text-lg font-semibold">Flavours that travel together</h2>
-        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40">Top pairings</span
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55">Top pairings</span
         >
       </div>
       <div class="grid gap-[13px]">
@@ -228,12 +230,20 @@
           </div>
         {/each}
       </div>
-      <p
-        class="mb-0 mt-[18px] border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
-      >
-        Your signature combination is <strong class="text-base-content">{store.topFlavor}</strong> with a
-        {store.topStyle.toLowerCase()} — a useful starting point for your next pour.
-      </p>
+      {#if store.tastings.length}
+        <p
+          class="mb-0 mt-[18px] border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
+        >
+          Your signature combination is <strong class="text-base-content">{store.topFlavor}</strong> with a
+          {store.topStyle.toLowerCase()} — a useful starting point for your next pour.
+        </p>
+      {:else}
+        <p
+          class="mb-0 mt-[18px] border-l-2 border-primary bg-primary/5 px-4 py-3.5 text-[11px] leading-[1.7] text-base-content/60"
+        >
+          Log your first pour and your signature combination will appear here.
+        </p>
+      {/if}
     </div>
   </div>
 
@@ -241,7 +251,7 @@
     <div class="card-body gap-0 p-[22px]">
       <div class="mb-[18px] flex flex-wrap items-center justify-between gap-2">
         <h2 class="m-0 font-display text-lg font-semibold">Your top pours</h2>
-        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+        <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55"
           >Averaged across repeats</span
         >
       </div>
@@ -250,7 +260,7 @@
           <div class="flex items-center gap-[9px] text-[11px]">
             <span class="w-[18px] font-mono text-[11px] font-medium text-accent">{index + 1}</span>
             <span class="flex-1 truncate text-base-content">{pour.name}</span>
-            <span class="font-mono text-[10px] text-base-content/40">{pour.times}×</span>
+            <span class="font-mono text-[10px] text-base-content/55">{pour.times}×</span>
             <Rating score={pour.score} variant="compact" />
           </div>
         {:else}
@@ -269,7 +279,7 @@
   <div class="card-body gap-0 px-[22px] py-5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="m-0 font-display text-lg font-semibold">Which did you prefer?</h2>
-      <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+      <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55"
         >{store.duels.length} {store.duels.length === 1 ? 'comparison' : 'comparisons'}</span
       >
     </div>
@@ -286,17 +296,14 @@
             <span class="size-2.5 rounded-full bg-[var(--mark)]" style={`--mark:${typeAccent(option.type)}`}
             ></span>
             <strong class="font-display text-[17px] font-semibold">{option.name}</strong>
-            <small class="text-[10px] leading-normal text-base-content/40">
+            <small class="text-[10px] leading-normal text-base-content/55">
               {option.type} · {option.flavors.join(', ') || 'no flavours noted'}
             </small>
             <Rating score={option.score} variant="compact" />
           </button>
         {/each}
       </div>
-      <button
-        class="btn btn-ghost btn-sm mt-3 self-start text-base-content/60"
-        onclick={() => (duelSkip += 1)}
-      >
+      <button class="btn btn-ghost btn-sm mt-3 self-start text-base-content/60" onclick={nextDuel}>
         Another pair
       </button>
       {#if ladder.length}
@@ -307,7 +314,7 @@
               class="mb-2 grid grid-cols-[130px_40px_1fr] items-center gap-2.5 text-[11px] max-sm:grid-cols-[100px_36px_1fr]"
             >
               <span class="truncate">{entry.name}</span>
-              <small class="font-mono text-[10px] text-base-content/40">{entry.wins}–{entry.losses}</small>
+              <small class="font-mono text-[10px] text-base-content/55">{entry.wins}–{entry.losses}</small>
               <div class="h-[5px] overflow-hidden rounded-full bg-base-content/5">
                 <div
                   class="h-full rounded-full bg-linear-to-r from-primary/40 to-accent"

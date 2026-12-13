@@ -36,6 +36,9 @@ describe('prefillFromBeer', () => {
       quantity: '',
       notes: 'Soft and bready.',
       flavors: ['Malty', 'Mild', 'Hoppy'],
+      score: 4.7,
+      price: null,
+      abv: null,
     });
   });
 

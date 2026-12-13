@@ -129,7 +129,7 @@ describe('topStyle and topFlavor', () => {
 
   test('falls back on an empty journal', () => {
     expect(topStyle([])).toBe('—');
-    expect(topFlavor([])).toBe(flavors[0].id);
+    expect(topFlavor([])).toBe('—');
   });
 });
 

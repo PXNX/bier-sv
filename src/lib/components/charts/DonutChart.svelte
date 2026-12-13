@@ -10,12 +10,12 @@
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
 
-  let total = $derived(segments.reduce((sum, segment) => sum + segment.value, 0) || 1);
+  let total = $derived(segments.reduce((sum, segment) => sum + segment.value, 0));
 
   let arcs = $derived.by(() => {
     let accumulated = 0;
     return segments.map((segment) => {
-      const fraction = segment.value / total;
+      const fraction = total ? segment.value / total : 0;
       const arc = {
         ...segment,
         dash: `${Math.max(0, fraction * circumference - 3)} ${circumference}`,

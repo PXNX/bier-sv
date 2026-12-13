@@ -46,6 +46,24 @@ describe('HopnoteState initialisation', () => {
     expect(store.favorites).toEqual([]);
   });
 
+  test('drops persisted entries with the wrong shape', () => {
+    const { store } = setup({
+      [TASTINGS_KEY]: [{ id: 'x' }, null, 'nope', { ...makeTasting({ id: 'ok' }), flavors: 'not-an-array' }],
+      [FAVORITES_KEY]: ['a', 42, null],
+      [DUELS_KEY]: [{ winnerId: 'a' }, { winnerId: 'a', loserId: 'b', at: 1 }],
+    });
+    expect(store.tastings).toHaveLength(1);
+    expect(store.tastings[0].id).toBe('ok');
+    expect(store.tastings[0].flavors).toEqual([]);
+    expect(store.favorites).toEqual(['a']);
+    expect(store.duels).toEqual([{ winnerId: 'a', loserId: 'b', at: 1 }]);
+  });
+
+  test('falls back to the seed journal when the stored value is not a list', () => {
+    const { store } = setup({ [TASTINGS_KEY]: { id: 'not-a-list' } });
+    expect(store.tastings).toHaveLength(seedTastings().length);
+  });
+
   test('computes the derived statistics from the journal', () => {
     const { store } = setup({
       [TASTINGS_KEY]: [

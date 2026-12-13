@@ -67,7 +67,8 @@ export function topStyle(tastings: Tasting[]): string {
 }
 
 export function topFlavor(tastings: Tasting[]): string {
-  return flavorCounts(tastings)[0]?.id || '—';
+  const [first] = flavorCounts(tastings);
+  return first && first.count > 0 ? first.id : '—';
 }
 
 /** Remove one entry and return the list plus what was removed (for undo). */

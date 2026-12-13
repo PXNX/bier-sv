@@ -12,15 +12,86 @@ import {
   topStyle,
 } from './journal.ts';
 import { browserStorage, readJson, writeJson } from './storage.ts';
+import { notify } from './ui.svelte.ts';
 
 const TASTINGS_KEY = 'hopnote.tastings.v1';
 const FAVORITES_KEY = 'hopnote.favorites.v1';
 const DUELS_KEY = 'hopnote.duels.v1';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+const text = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
+const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+/** Rebuild one stored tasting, dropping anything that would break a view later. */
+function normalizeTasting(value: unknown): Tasting | null {
+  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string') return null;
+  const score = Number(value.score);
+  const createdAt = Number(value.createdAt);
+  if (!Number.isFinite(score) || !Number.isFinite(createdAt)) return null;
+  const type = text(value.type, 'Lager');
+  const coords =
+    Array.isArray(value.coords) &&
+    value.coords.length === 2 &&
+    value.coords.every((point) => typeof point === 'number')
+      ? ([value.coords[0], value.coords[1]] as [number, number])
+      : undefined;
+  const tasting: Tasting = {
+    id: value.id,
+    name: value.name,
+    brewery: text(value.brewery),
+    logo: text(value.logo) || null,
+    type,
+    style: text(value.style, type),
+    score: Math.min(5, Math.max(0, score)),
+    flavors: Array.isArray(value.flavors)
+      ? value.flavors.filter((flavor): flavor is string => typeof flavor === 'string')
+      : [],
+    notes: text(value.notes),
+    createdAt,
+    seed: value.seed === true,
+  };
+  // Keep optional fields absent when they were never stored, so a round trip is lossless.
+  if (typeof value.ean === 'string') tasting.ean = value.ean;
+  if (typeof value.image === 'string') tasting.image = value.image;
+  if (typeof value.quantity === 'string') tasting.quantity = value.quantity;
+  if (typeof value.city === 'string') tasting.city = value.city;
+  if (coords) tasting.coords = coords;
+  if (typeof value.accent === 'string') tasting.accent = value.accent;
+  if (count(value.reviews) !== null) tasting.reviews = count(value.reviews) as number;
+  if (typeof value.description === 'string') tasting.description = value.description;
+  if (count(value.price) !== null) tasting.price = count(value.price);
+  if (count(value.abv) !== null) tasting.abv = count(value.abv);
+  return tasting;
+}
+
+function readTastings(): Tasting[] {
+  const raw = readJson<unknown>(browserStorage(), TASTINGS_KEY, null);
+  if (!Array.isArray(raw)) return seedTastings();
+  return raw.map(normalizeTasting).filter((tasting): tasting is Tasting => tasting !== null);
+}
+
+function readStrings(key: string): string[] {
+  const raw = readJson<unknown>(browserStorage(), key, []);
+  return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function readDuels(): DuelVote[] {
+  const raw = readJson<unknown>(browserStorage(), DUELS_KEY, []);
+  return Array.isArray(raw)
+    ? raw.filter(
+        (item): item is DuelVote =>
+          isRecord(item) && typeof item.winnerId === 'string' && typeof item.loserId === 'string',
+      )
+    : [];
+}
+
 export class HopnoteState {
-  tastings = $state<Tasting[]>(readJson(browserStorage(), TASTINGS_KEY, seedTastings()));
-  favorites = $state<string[]>(readJson(browserStorage(), FAVORITES_KEY, []));
-  duels = $state<DuelVote[]>(readJson(browserStorage(), DUELS_KEY, []));
+  tastings = $state<Tasting[]>(readTastings());
+  favorites = $state<string[]>(readStrings(FAVORITES_KEY));
+  duels = $state<DuelVote[]>(readDuels());
   private lastDeleted: { tasting: Tasting; index: number; favorite: boolean } | null = null;
 
   catalog = $derived(catalogFor(this.tastings, seedBeers, germanBeers));
@@ -30,11 +101,21 @@ export class HopnoteState {
   topStyle = $derived(topStyle(this.tastings));
   topFlavor = $derived(topFlavor(this.tastings));
 
+  private save(key: string, value: unknown): void {
+    if (!writeJson(browserStorage(), key, value)) {
+      notify('Could not save on this device - storage may be full');
+    }
+  }
+
   addTasting(data: TastingDraft): Tasting {
     const name = (data.name || '').trim();
     const match = this.catalog.find((beer) => beer.name.toLowerCase() === name.toLowerCase());
+    const id =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? `t-${crypto.randomUUID()}`
+        : `t-${Date.now()}-${Math.round(Math.random() * 1e6)}`;
     const tasting = {
-      id: `t-${Date.now()}`,
+      id,
       name: name || `Untitled ${data.type}`,
       brewery: data.brewery || match?.brewery || '',
       logo: match?.logo || null,
@@ -52,7 +133,7 @@ export class HopnoteState {
       seed: false,
     };
     this.tastings = [tasting, ...this.tastings];
-    writeJson(browserStorage(), TASTINGS_KEY, this.tastings);
+    this.save(TASTINGS_KEY, this.tastings);
     return tasting;
   }
 
@@ -63,6 +144,7 @@ export class HopnoteState {
             ...tasting,
             name: (data.name || '').trim() || tasting.name,
             type: data.type,
+            style: data.type,
             score: Number(data.score),
             flavors: [...data.flavors],
             notes: data.notes.trim(),
@@ -75,7 +157,7 @@ export class HopnoteState {
           }
         : tasting,
     );
-    writeJson(browserStorage(), TASTINGS_KEY, this.tastings);
+    this.save(TASTINGS_KEY, this.tastings);
   }
 
   removeTasting(id: string): Tasting | null {
@@ -85,9 +167,9 @@ export class HopnoteState {
     if (!removed) return null;
     this.lastDeleted = { tasting: removed, index, favorite: this.favorites.includes(id) };
     this.tastings = list;
-    writeJson(browserStorage(), TASTINGS_KEY, this.tastings);
+    this.save(TASTINGS_KEY, this.tastings);
     this.favorites = this.favorites.filter((favorite) => favorite !== id);
-    writeJson(browserStorage(), FAVORITES_KEY, this.favorites);
+    this.save(FAVORITES_KEY, this.favorites);
     return removed;
   }
 
@@ -95,10 +177,10 @@ export class HopnoteState {
     if (!this.lastDeleted) return;
     const { tasting, index, favorite } = this.lastDeleted;
     this.tastings = insertAt(this.tastings, index, tasting);
-    writeJson(browserStorage(), TASTINGS_KEY, this.tastings);
+    this.save(TASTINGS_KEY, this.tastings);
     if (favorite && !this.favorites.includes(tasting.id)) {
       this.favorites = [...this.favorites, tasting.id];
-      writeJson(browserStorage(), FAVORITES_KEY, this.favorites);
+      this.save(FAVORITES_KEY, this.favorites);
     }
     this.lastDeleted = null;
   }
@@ -107,12 +189,12 @@ export class HopnoteState {
     this.favorites = this.favorites.includes(id)
       ? this.favorites.filter((favorite) => favorite !== id)
       : [...this.favorites, id];
-    writeJson(browserStorage(), FAVORITES_KEY, this.favorites);
+    this.save(FAVORITES_KEY, this.favorites);
   }
 
   recordDuel(winnerId: string, loserId: string): void {
     this.duels = [...this.duels, { winnerId, loserId, at: Date.now() }];
-    writeJson(browserStorage(), DUELS_KEY, this.duels);
+    this.save(DUELS_KEY, this.duels);
   }
 }
 

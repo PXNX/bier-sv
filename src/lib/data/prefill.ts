@@ -11,5 +11,8 @@ export function prefillFromBeer(beer: Beer | Tasting): TastingPrefill {
     quantity: beer.quantity || '',
     notes: 'notes' in beer ? beer.notes : beer.description || '',
     flavors: [...beer.flavors],
+    score: 'score' in beer ? beer.score : undefined,
+    price: 'price' in beer ? (beer.price ?? null) : null,
+    abv: 'abv' in beer ? (beer.abv ?? null) : null,
   };
 }
