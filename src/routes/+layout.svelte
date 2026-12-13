@@ -260,19 +260,6 @@
         >
       </div>
       <div class="flex-1"></div>
-      {#if page.url.pathname === '/discover'}
-        <label
-          class="hidden h-8 w-56 items-center gap-2 rounded-field border border-base-content/10 bg-base-200 px-2.5 text-base-content/50 focus-within:border-primary/50 md:flex"
-        >
-          <Icon name="search" size={15} />
-          <input
-            class="w-full bg-transparent text-xs text-base-content outline-none placeholder:text-base-content/50"
-            bind:value={ui.search}
-            placeholder="Search the board"
-            aria-label="Search beers"
-          />
-        </label>
-      {/if}
       <button
         class="btn btn-ghost btn-sm btn-square"
         aria-label="View saved pours"

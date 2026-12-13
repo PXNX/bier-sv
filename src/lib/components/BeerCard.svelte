@@ -29,6 +29,49 @@
       accent: flavors.find((item) => item.id === flavor)?.accent || '#e0a23c',
     })),
   );
+
+  // Only repeat information the card does not already show: the badge is
+  // dropped when type and style are the same word, and meta text is skipped
+  // when the beer's own name already contains it.
+  let title = $derived(beer.name.trim().toLowerCase());
+  let styleText = $derived((beer.style || '').trim());
+  let showTypeBadge = $derived(!!beer.type && beer.type.trim().toLowerCase() !== styleText.toLowerCase());
+
+  const GENERIC_WORDS = new Set([
+    'brauerei',
+    'brauhaus',
+    'brau',
+    'bräu',
+    'brewery',
+    'hausbrauerei',
+    'privatbrauerei',
+    'gmbh',
+    'zum',
+    'zur',
+    'der',
+    'die',
+    'das',
+    'am',
+    'an',
+    'im',
+    'in',
+    'hof',
+    'schloss',
+    'kloster',
+  ]);
+
+  /** True when every meaningful word of the label already appears in the title. */
+  function repeated(label: string): boolean {
+    const words = label
+      .toLowerCase()
+      .split(/[^a-zäöüß0-9]+/)
+      .filter((word) => word.length > 3 && !GENERIC_WORDS.has(word));
+    return words.length > 0 && words.every((word) => title.includes(word));
+  }
+
+  let metaStyle = $derived(styleText && !title.includes(styleText.toLowerCase()) ? styleText : '');
+  let metaBrewery = $derived(beer.brewery && !repeated(beer.brewery) ? beer.brewery : '');
+  let metaCity = $derived(beer.city && !repeated(beer.city) ? beer.city : '');
 </script>
 
 <article
@@ -43,10 +86,12 @@
     onclick={() => store.toggleFavorite(beer.id)}><Icon name="heart" size={15} /></button
   >
   <div class="pour-visual relative h-36 overflow-hidden" style={`--accent:${beerPalette(beer).glow}`}>
-    <span
-      class="absolute left-3 top-3 z-10 rounded-md border border-base-content/15 bg-base-100/70 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-accent shadow-sm"
-      >{beer.type}</span
-    >
+    {#if showTypeBadge}
+      <span
+        class="absolute left-3 top-3 z-10 rounded-md border border-base-content/15 bg-base-100/70 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-accent shadow-sm"
+        >{beer.type}</span
+      >
+    {/if}
     {#if beer.brewery}
       <span class="absolute bottom-3 left-3 z-10 block"
         ><BreweryMark brewery={beer.brewery} logo={beer.logo} size={38} /></span
@@ -57,16 +102,17 @@
   <div class="p-4">
     <div class="flex items-start justify-between gap-2.5">
       <div>
-        {#if beer.brewery || distance !== null}
+        {#if metaBrewery || metaCity || distance !== null}
           <p class="mb-1 font-mono text-[9px] font-medium uppercase tracking-[0.07em] text-accent">
-            {beer.brewery || 'Local pour'}{beer.city ? ` · ${beer.city}` : ''}{distance !== null
-              ? ` · ${distance} km away`
-              : ''}
+            {[metaBrewery, metaCity, distance !== null ? `${distance} km away` : '']
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         {/if}
         <p class="m-0 font-mono text-[9px] uppercase tracking-[0.09em] text-base-content/50">
-          {beer.style} · {beer.reviews}
-          {beer.reviews === 1 ? 'note' : 'notes'}
+          {[metaStyle, `${beer.reviews} ${beer.reviews === 1 ? 'note' : 'notes'}`]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
         <h3 class="mt-1 font-display text-lg font-semibold tracking-tight">
           <button class="card-link" onclick={() => onOpen(beer)}>{beer.name}</button>
