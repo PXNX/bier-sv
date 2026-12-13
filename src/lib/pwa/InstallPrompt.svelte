@@ -30,7 +30,7 @@
     position: fixed;
     z-index: 60;
     left: 50%;
-    bottom: 22px;
+    bottom: 86px;
     transform: translateX(-50%);
     width: min(460px, calc(100% - 32px));
     display: flex;
@@ -112,6 +112,11 @@
     to {
       opacity: 1;
       transform: translate(-50%, 0);
+    }
+  }
+  @media (min-width: 1024px) {
+    .install-banner {
+      bottom: 22px;
     }
   }
 </style>

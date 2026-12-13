@@ -2,9 +2,10 @@
 /// <reference lib="webworker" />
 /* Hopnote service worker — cached shell, offline beer lookups and local notifications. */
 const sw = self;
-const VERSION = 'hopnote-v3';
+const VERSION = 'hopnote-v4';
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
+const ASSET_CACHE = `${VERSION}-assets`;
 const SHELL = [
   '/',
   '/index.html',
@@ -26,6 +27,8 @@ const SHELL = [
 const OFF_API = /^https:\/\/world\.openfoodfacts\.org\/api\//;
 const OFF_IMAGE = /^https:\/\/images\.openfoodfacts\.org\//;
 const MAX_DATA_ENTRIES = 120;
+const MAX_SHELL_ENTRIES = 60;
+const MAX_ASSET_ENTRIES = 200;
 sw.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
@@ -42,7 +45,13 @@ sw.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('hopnote-') && key !== SHELL_CACHE && key !== DATA_CACHE)
+            .filter(
+              (key) =>
+                key.startsWith('hopnote-') &&
+                key !== SHELL_CACHE &&
+                key !== DATA_CACHE &&
+                key !== ASSET_CACHE,
+            )
             .map((key) => caches.delete(key)),
         ),
       )
@@ -78,7 +87,8 @@ async function cacheFirst(request, cacheName) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response && response.ok) {
+  // Opaque (no-cors) responses, such as cross-origin product images, have ok === false but are still cacheable.
+  if (response && (response.ok || response.type === 'opaque')) {
     await cache.put(request, response.clone());
     await trim(cache);
   }
@@ -88,7 +98,11 @@ async function navigate(request) {
   const cache = await caches.open(SHELL_CACHE);
   try {
     const response = await fetch(request);
-    if (response && response.ok) await cache.put('/index.html', response.clone());
+    if (response && response.ok) {
+      await cache.put(request, response.clone());
+      await cache.put('/index.html', response.clone());
+      await trim(cache, MAX_SHELL_ENTRIES);
+    }
     return response;
   } catch {
     return (
@@ -116,6 +130,17 @@ sw.addEventListener('fetch', (event) => {
   if (url.origin !== sw.location.origin) return;
   if (request.mode === 'navigate') {
     const promise = navigate(request);
+    event.waitUntil(promise);
+    event.respondWith(promise);
+    return;
+  }
+  // Hashed build output never changes under the same URL, so serve it from the cache.
+  if (url.pathname.startsWith('/_app/immutable/')) {
+    const promise = cacheFirst(request, ASSET_CACHE).then(async (response) => {
+      const cache = await caches.open(ASSET_CACHE);
+      await trim(cache, MAX_ASSET_ENTRIES);
+      return response;
+    });
     event.waitUntil(promise);
     event.respondWith(promise);
     return;

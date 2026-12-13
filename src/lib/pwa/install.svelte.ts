@@ -28,7 +28,6 @@ export function initInstallPrompt(): () => void {
     event.preventDefault();
     deferred = event as InstallEvent;
     installState.available = true;
-    installState.dismissed = false;
   };
 
   const onInstalled = (): void => {
