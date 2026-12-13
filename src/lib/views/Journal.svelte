@@ -61,18 +61,27 @@
     return [price ? `${price} in a shop` : '', formatAbv(tasting.abv)].filter(Boolean).join(' · ');
   }
 
+  let breweryIndex = $derived.by(() => {
+    const index = new Map<string, Beer>();
+    for (const beer of store.catalog) {
+      const key = beer.name.toLowerCase();
+      if (!index.has(key)) index.set(key, beer);
+    }
+    return index;
+  });
+
   function breweryFor(tasting: Tasting) {
-    const match = store.catalog.find((beer: Beer) => beer.name.toLowerCase() === tasting.name.toLowerCase());
+    const match = breweryIndex.get(tasting.name.toLowerCase());
     return {
       brewery: match?.brewery || tasting.brewery || tasting.name,
       logo: match?.logo || tasting.logo || null,
     };
   }
 
-  let entries = $derived(
-    store.tastings
+  let entries = $derived.by(() => {
+    const query = search.trim().toLowerCase();
+    return store.tastings
       .filter((tasting) => {
-        const query = search.trim().toLowerCase();
         const matchesDay = !dayFilter || dayKey(tasting.createdAt) === dayFilter;
         return (
           matchesDay &&
@@ -88,13 +97,13 @@
           : sort === 'Oldest first'
             ? a.createdAt - b.createdAt
             : b.score - a.score,
-      ),
-  );
+      );
+  });
 </script>
 
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
-    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">Your journal</p>
+    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55">Your journal</p>
     <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight lg:text-5xl">
       Every pour, <em class="text-primary not-italic">remembered.</em>
     </h1>
@@ -185,18 +194,18 @@
               ></span>
             {/if}
             <div class="sm:hidden">
-              <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-base-content/40">
+              <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-base-content/55">
                 {relativeDay(tasting.createdAt)}
               </p>
-              <h3 class="font-display text-lg font-semibold">{tasting.name}</h3>
+              <h2 class="font-display text-lg font-semibold">{tasting.name}</h2>
             </div>
           </div>
 
           <div class="min-w-0 flex-1">
-            <p class="hidden font-mono text-[9px] uppercase tracking-[0.12em] text-base-content/40 sm:block">
+            <p class="hidden font-mono text-[9px] uppercase tracking-[0.12em] text-base-content/55 sm:block">
               {relativeDay(tasting.createdAt)} · {formatDate(tasting.createdAt)}
             </p>
-            <h3 class="hidden font-display text-xl font-semibold leading-tight sm:block">{tasting.name}</h3>
+            <h2 class="hidden font-display text-xl font-semibold leading-tight sm:block">{tasting.name}</h2>
             <div class="mt-2 flex flex-wrap gap-1.5">
               <span class="badge badge-ghost badge-sm gap-1.5">
                 <i class="size-1.5 rounded-full" style={`background:${typeAccent(tasting.type)}`}></i>
@@ -216,7 +225,7 @@
               <p class="mt-2 text-sm italic leading-relaxed text-base-content/60">“{tasting.notes}”</p>
             {/if}
             {#if detailsFor(tasting)}
-              <p class="mt-1 font-mono text-[10px] text-base-content/40">{detailsFor(tasting)}</p>
+              <p class="mt-1 font-mono text-[10px] text-base-content/55">{detailsFor(tasting)}</p>
             {/if}
           </div>
 
@@ -245,7 +254,7 @@
     <span class="grid size-12 place-items-center rounded-full bg-base-200 text-base-content/50">
       <Icon name="journal" size={24} />
     </span>
-    <h3 class="font-display text-xl font-semibold">Nothing in the journal yet</h3>
+    <h2 class="font-display text-xl font-semibold">Nothing in the journal yet</h2>
     <p class="max-w-md text-sm text-base-content/60">
       {search || dayFilter
         ? 'No entry matches that search or date. Try another word or clear the filter.'

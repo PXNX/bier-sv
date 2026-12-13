@@ -215,8 +215,10 @@ export function seedTastings(): Tasting[] {
   ];
 }
 
+const dateFormatter = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' });
+
 export function formatDate(timestamp: number): string {
-  return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp);
+  return dateFormatter.format(timestamp);
 }
 
 export function relativeDay(timestamp: number): string {
