@@ -3,8 +3,8 @@ import { selectableTypes } from './beers.ts';
 import { germanBeers } from './germanBeers.ts';
 
 describe('german brewery catalogue', () => {
-  test('contains 900 breweries', () => {
-    expect(germanBeers).toHaveLength(900);
+  test('contains 1374 breweries', () => {
+    expect(germanBeers).toHaveLength(1374);
   });
 
   test('has unique ids and names', () => {

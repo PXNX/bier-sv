@@ -22,9 +22,9 @@ export const releases: Release[] = [
     version: '1.6.0',
     date: '2026-12-13',
     title: 'A bigger brewery atlas',
-    summary: 'The Discover board now carries 900 real German breweries, from brewpubs to century-old houses.',
+    summary: 'The Discover board now carries 1,374 real German breweries, from brewpubs to century-old houses.',
     changes: [
-      { kind: 'added', text: '700 more German breweries, each with a house beer, town and map position.' },
+      { kind: 'added', text: '1,174 more German breweries, each with a house beer, town and map position.' },
       {
         kind: 'improved',
         text: 'Search by brewery or town across the whole country, and Near me now covers far more of the map.',
