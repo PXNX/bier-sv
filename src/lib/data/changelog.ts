@@ -39,6 +39,10 @@ export const releases: Release[] = [
       },
       { kind: 'improved', text: 'Saved pours now include journal entries you have favourited.' },
       {
+        kind: 'improved',
+        text: 'The IPA tulip and pilsner flute are drawn properly, and cards no longer repeat the brewery or style already in the beer name.',
+      },
+      {
         kind: 'fixed',
         text: 'A damaged local journal no longer breaks the app, and the install prompt stays dismissed.',
       },
