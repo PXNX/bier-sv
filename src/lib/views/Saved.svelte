@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../components/Icon.svelte';
   import BeerCard from '../components/BeerCard.svelte';
+  import { typeAccent } from '../data/beers.ts';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
   import type { Beer, Tasting, ViewId } from '../types';
 
@@ -16,7 +17,27 @@
     onLog: (beer: Beer) => void;
   } = $props();
 
-  let saved = $derived(store.catalog.filter((beer) => store.favorites.includes(beer.id)));
+  let saved = $derived.by(() => {
+    const ids = new Set(store.favorites);
+    const seen = new Set<string>();
+    const list: Beer[] = [];
+    for (const beer of store.catalog) {
+      if (!ids.has(beer.id)) continue;
+      list.push(beer);
+      seen.add(beer.id);
+    }
+    // Journal entries can be favourited too; show them as cards rather than dropping them.
+    for (const tasting of store.tastings) {
+      if (!ids.has(tasting.id) || seen.has(tasting.id)) continue;
+      list.push({
+        ...tasting,
+        reviews: 1,
+        accent: tasting.accent || typeAccent(tasting.type),
+        description: tasting.description || tasting.notes,
+      });
+    }
+    return list;
+  });
 </script>
 
 <div class="mb-8 flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-6">
@@ -42,7 +63,7 @@
 </div>
 
 {#if saved.length}
-  <p class="mb-3.5 font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40">
+  <p class="mb-3.5 font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55">
     {saved.length} saved {saved.length === 1 ? 'beer' : 'beers'}
   </p>
   <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
@@ -61,7 +82,7 @@
       <div class="relative mb-[18px] grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
         <Icon name="heart" size={24} />
       </div>
-      <h3 class="relative m-0 mb-2 font-display text-xl">No saved pours yet</h3>
+      <h2 class="relative m-0 mb-2 font-display text-xl">No saved pours yet</h2>
       <p class="relative mx-auto mb-5 mt-0 max-w-[320px] text-xs leading-relaxed text-base-content/60">
         Tap the heart on any beer in Discover to build your own shortlist of favourites.
       </p>
