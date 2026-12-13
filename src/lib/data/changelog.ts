@@ -29,6 +29,19 @@ export const releases: Release[] = [
         kind: 'improved',
         text: 'Search by brewery or town across the whole country, and Near me now covers far more of the map.',
       },
+      {
+        kind: 'improved',
+        text: 'Dialogs keep the keyboard focus inside, close with Escape and return you to where you were.',
+      },
+      {
+        kind: 'improved',
+        text: 'Small labels and captions are easier to read, and every page offers a skip link.',
+      },
+      { kind: 'improved', text: 'Saved pours now include journal entries you have favourited.' },
+      {
+        kind: 'fixed',
+        text: 'A damaged local journal no longer breaks the app, and the install prompt stays dismissed.',
+      },
     ],
   },
   {
