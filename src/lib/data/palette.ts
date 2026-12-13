@@ -9,8 +9,17 @@ export function beerPalette(beer: { style?: string; type: string; accent?: strin
   const style = (beer.style || '').toLowerCase();
   const type = beer.type || '';
 
-  if (/stout|porter|schwarz|dunkel|imperial/.test(style) || type === 'Stout') {
+  if (/stout|porter|imperial/.test(style) || type === 'Stout') {
     return { liquid: '#633b25', foam: '#e6d4b2', glow: '#8a5a3b' };
+  }
+  if (/schwarz|dunkel/.test(style)) {
+    return { liquid: '#7a4a26', foam: '#e8d6b8', glow: '#6b3f22' };
+  }
+  if (/doppelbock|bock/.test(style)) {
+    return { liquid: '#a65a22', foam: '#f0ddba', glow: '#8f4a1a' };
+  }
+  if (/altbier/.test(style)) {
+    return { liquid: '#b8742f', foam: '#f4e3c2', glow: '#9c5a26' };
   }
   if (/weizen|weiss|weiß|wheat|wit/.test(style) || type === 'Wheat beer') {
     return { liquid: '#edbe5d', foam: '#fff4dc', glow: '#dcb551' };
@@ -24,7 +33,13 @@ export function beerPalette(beer: { style?: string; type: string; accent?: strin
   if (/saison|farmhouse|bière de garde/.test(style) || type === 'Saison') {
     return { liquid: '#d8c05f', foam: '#fff1cd', glow: '#b6a447' };
   }
-  if (/pils|helles|keller|lager|kölsch|export/.test(style) || type === 'Lager') {
+  if (/kölsch|kolsch/.test(style)) {
+    return { liquid: '#ecc85f', foam: '#fdf3d6', glow: '#e0b951' };
+  }
+  if (/helles|pils/.test(style)) {
+    return { liquid: '#e9c05a', foam: '#fcf2d4', glow: '#e3b54e' };
+  }
+  if (/keller|lager|export/.test(style) || type === 'Lager') {
     return { liquid: '#e6b34a', foam: '#fbf0d2', glow: '#e6b34a' };
   }
   return { liquid: beer.accent || '#e0a23c', foam: '#fbf0d2', glow: beer.accent || '#e0a23c' };

@@ -234,20 +234,52 @@ export function typeAccent(type: string): string {
 export function glassFor(beer: Pick<Beer, 'style' | 'type'>): GlassKind {
   const style = (beer.style || '').toLowerCase();
   const type = beer.type || '';
-  if (style.includes('weiss') || style.includes('weizen') || type === 'Wheat beer') return 'weizen';
-  if (style.includes('kölsch')) return 'kolsch';
+  if (
+    style.includes('berliner') ||
+    style.includes('gose') ||
+    style.includes('lambic') ||
+    style.includes('geuze')
+  )
+    return 'wine';
+  if (
+    style.includes('weiss') ||
+    style.includes('weizen') ||
+    style.includes('witbier') ||
+    style.includes('blanche') ||
+    type === 'Wheat beer'
+  )
+    return 'weizen';
+  if (style.includes('kölsch') || style.includes('kolsch')) return 'kolsch';
   if (style.includes('altbier')) return 'alt';
-  if (style.includes('stout')) return 'stout';
-  if (style.includes('rauch') || style.includes('export') || style.includes('märzen')) return 'mug';
+  if (style.includes('stout') || style.includes('porter') || type === 'Stout') return 'stout';
+  if (
+    style.includes('rauch') ||
+    style.includes('export') ||
+    style.includes('märzen') ||
+    style.includes('dortmunder') ||
+    style.includes('kellerbier')
+  )
+    return 'mug';
   if (
     style.includes('doppelbock') ||
     style.includes('bock') ||
     style.includes('dunkel') ||
-    style.includes('schwarz')
+    style.includes('schwarz') ||
+    style.includes('dubbel') ||
+    style.includes('tripel') ||
+    style.includes('quadrupel') ||
+    style.includes('barley wine')
   )
     return 'goblet';
   if (type === 'Sour & wild') return 'wine';
-  if (type === 'IPA' || type === 'Saison') return 'tulip';
+  if (
+    type === 'IPA' ||
+    type === 'Saison' ||
+    style.includes('pale ale') ||
+    style.includes('amber ale') ||
+    style.includes('saison')
+  )
+    return 'tulip';
   return 'pils';
 }
 

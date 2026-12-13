@@ -10,6 +10,14 @@ describe('beerPalette', () => {
     expect(beerPalette({ style: 'Farmhouse Ale', type: 'Saison' }).liquid).toBe('#d8c05f');
   });
 
+  test('distinguishes the darker and paler lager families', () => {
+    expect(beerPalette({ style: 'Altbier', type: 'Lager' }).liquid).toBe('#b8742f');
+    expect(beerPalette({ style: 'Dunkel', type: 'Lager' }).liquid).toBe('#7a4a26');
+    expect(beerPalette({ style: 'Doppelbock', type: 'Lager' }).liquid).toBe('#a65a22');
+    expect(beerPalette({ style: 'Kölsch', type: 'Lager' }).liquid).toBe('#ecc85f');
+    expect(beerPalette({ style: 'Helles', type: 'Lager' }).liquid).toBe('#e9c05a');
+  });
+
   test('falls back to the curated accent for other styles', () => {
     expect(beerPalette({ style: 'Draught', type: 'Lager', accent: '#ff0000' }).liquid).toBe('#e6b34a');
     expect(beerPalette({ style: 'Mystery', type: 'Unknown' as never, accent: '#123456' }).liquid).toBe(

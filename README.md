@@ -19,7 +19,7 @@ New tastings are added through a focused dialog: pick a style, choose the flavou
 
 The Discover board also includes a catalogue of 200 real German breweries. Search by brewery or town, or turn on **Near me** to filter by distance from your device using its location (with a 25–250 km radius).
 
-Beers are illustrated with hand-drawn SVG glassware: the style picks the glass (pils, weizen, stout, tulip, mug, goblet …) and a style-aware palette gives stouts dark roasted liquid, wheat beers pale gold, sours a rosé hue and IPAs deep amber. Ratings use a five-glass scale with fractional fills, a colour that shifts from sessionable green to exceptional gold, and a plain-English label — shown on cards, in the journal, in the detail drawer and across the insights charts.
+Beers are illustrated with hand-drawn SVG glassware: the style picks the glass (pils flute, weizen vase, stangen for Kölsch and Altbier, tulip, stout pint, dimpled stein, bock goblet, stemmed sour glass) and a style-aware palette gives stouts dark roasted liquid, wheat beers pale gold, sours a rosé hue and IPAs deep amber. Each glass carries its own character too — a crowned foam on wheat, a creamy surge on stout, haze in the vase, dimples on the stein. Ratings use a five-glass scale with fractional fills, a colour that shifts from sessionable green to exceptional gold, and a plain-English label — shown on cards, in the journal, in the detail drawer and across the insights charts.
 
 ## PWA
 

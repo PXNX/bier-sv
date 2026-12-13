@@ -51,7 +51,7 @@ Driven against a running instance:
 
 ## Beer and rating visuals
 
-`beerPalette` maps beer families (stout, wheat, sour, IPA, saison, lager) to distinct liquid, foam and glow colours, with tests for each family. The SVG glassware layers a gradient liquid, surface line, foam with bubbles, condensation droplets and two highlights over a coloured glow; the pour animation still works. The five-glass rating scale fills glasses fractionally, colours itself by score band and is reused on cards, journal rows, recent pours, the detail drawer and insights. Score input is pointer- and keyboard-accessible (`role="slider"`, arrow keys, Home/End).
+`beerPalette` maps beer families (stout, wheat, sour, IPA, saison, lager) to distinct liquid, foam and glow colours, and separates Altbier, Dunkel, Bock, Kölsch and Helles within the lager family, with tests for each. `GLASSES` in `src/lib/data/glassware.ts` holds one silhouette per family (pils flute, weizen vase, Kölsch and Altbier stangen, tulip, stout pint, dimpled stein, bock goblet, sour stem) plus per-glass traits: a domed, crowned, creamy or absent head, bubble count and scale, a nitro surge, wheat haze, stein dimples and a tuned shadow. The SVG layers a gradient liquid, surface line, foam with bubbles, condensation droplets and two highlights over a coloured glow; the pour animation still works. The five-glass rating scale fills glasses fractionally, colours itself by score band and is reused on cards, journal rows, recent pours, the detail drawer and insights. Score input is pointer- and keyboard-accessible (`role="slider"`, arrow keys, Home/End).
 
 ## Barcode scanning
 

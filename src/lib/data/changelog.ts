@@ -19,6 +19,30 @@ export type Release = {
  */
 export const releases: Release[] = [
   {
+    version: '1.5.0',
+    date: '2026-12-13',
+    title: 'A glass for every beer',
+    summary: 'Every family now gets the glass it is actually served in, down to the foam.',
+    changes: [
+      {
+        kind: 'improved',
+        text: 'Redrew the glassware: pils flute, weizen vase, stangen for Kölsch and Altbier, tulip, stout pint, dimpled stein, bock goblet and a stemmed sour glass.',
+      },
+      {
+        kind: 'improved',
+        text: 'Foam, bubbles and haze follow the beer: a crowned head on wheat, a creamy surge on stout, dimples on the stein and cloudy liquid in the vase.',
+      },
+      {
+        kind: 'improved',
+        text: 'More styles map to their traditional glass, from Berliner Weisse and Gose to Doppelbock and Porter.',
+      },
+      {
+        kind: 'improved',
+        text: 'Liquid colours now separate Altbier, Dunkel, Bock, Kölsch and Helles instead of lumping them together.',
+      },
+    ],
+  },
+  {
     version: '1.4.0',
     date: '2026-12-12',
     title: 'A calmer, faster tasting room',

@@ -129,6 +129,17 @@ describe('accents and glassware', () => {
     expect(glassFor({ type: 'Lager', style: 'Pils' })).toBe('pils');
     expect(glassFor({ type: 'Lager', style: 'Märzen' })).toBe('mug');
   });
+
+  test('glassFor matches the traditional glass of more styles', () => {
+    expect(glassFor({ type: 'Sour & wild', style: 'Berliner Weisse' })).toBe('wine');
+    expect(glassFor({ type: 'Wheat beer', style: 'Witbier' })).toBe('weizen');
+    expect(glassFor({ type: 'Stout', style: 'Porter' })).toBe('stout');
+    expect(glassFor({ type: 'Lager', style: 'Dunkel' })).toBe('goblet');
+    expect(glassFor({ type: 'Lager', style: 'Helles' })).toBe('pils');
+    expect(glassFor({ type: 'Lager', style: 'Pale Ale' })).toBe('tulip');
+    expect(glassFor({ type: 'Lager', style: 'Kellerbier' })).toBe('mug');
+    expect(glassFor({ type: 'Saison', style: 'Dubbel' })).toBe('goblet');
+  });
 });
 
 describe('distanceKm', () => {
