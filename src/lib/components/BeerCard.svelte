@@ -35,66 +35,62 @@
   class="card group relative overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-base-content/20 hover:shadow-xl"
 >
   <button
-    class="btn btn-circle btn-sm absolute right-3 top-3 z-20 backdrop-blur-sm {saved
+    class="btn btn-circle btn-sm absolute right-3 top-3 z-20 {saved
       ? 'border border-primary/40 bg-primary/20 text-primary'
       : 'border border-base-content/20 bg-base-300/60 text-base-content/70 hover:border-primary/40 hover:text-primary'}"
     class:saved-heart={saved}
     aria-label={saved ? `Unsave ${beer.name}` : `Save ${beer.name}`}
     onclick={() => store.toggleFavorite(beer.id)}><Icon name="heart" size={15} /></button
   >
-  <button
-    class="block w-full border-0 bg-transparent p-0 text-left text-inherit"
-    onclick={() => onOpen(beer)}
-    aria-label={`Open ${beer.name}`}
-  >
-    <div class="pour-visual relative h-36 overflow-hidden" style={`--accent:${beerPalette(beer).glow}`}>
-      <span
-        class="absolute left-3 top-3 z-10 rounded-md border border-base-content/15 bg-base-100/70 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-accent shadow-sm backdrop-blur-sm"
-        >{beer.type}</span
+  <div class="pour-visual relative h-36 overflow-hidden" style={`--accent:${beerPalette(beer).glow}`}>
+    <span
+      class="absolute left-3 top-3 z-10 rounded-md border border-base-content/15 bg-base-100/70 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-accent shadow-sm"
+      >{beer.type}</span
+    >
+    {#if beer.brewery}
+      <span class="absolute bottom-3 left-3 z-10 block"
+        ><BreweryMark brewery={beer.brewery} logo={beer.logo} size={38} /></span
       >
-      {#if beer.brewery}
-        <span class="absolute bottom-3 left-3 z-10 block"
-          ><BreweryMark brewery={beer.brewery} logo={beer.logo} size={38} /></span
-        >
-      {/if}
-      <BeerGlass {beer} size="mini" />
-    </div>
-    <div class="p-4">
-      <div class="flex items-start justify-between gap-2.5">
-        <div>
-          {#if beer.brewery || distance !== null}
-            <p class="mb-1 font-mono text-[9px] font-medium uppercase tracking-[0.07em] text-accent">
-              {beer.brewery || 'Local pour'}{beer.city ? ` · ${beer.city}` : ''}{distance !== null
-                ? ` · ${distance} km away`
-                : ''}
-            </p>
-          {/if}
-          <p class="m-0 font-mono text-[9px] uppercase tracking-[0.09em] text-base-content/50">
-            {beer.style} · {beer.reviews}
-            {beer.reviews === 1 ? 'note' : 'notes'}
+    {/if}
+    <BeerGlass {beer} size="mini" animated={false} />
+  </div>
+  <div class="p-4">
+    <div class="flex items-start justify-between gap-2.5">
+      <div>
+        {#if beer.brewery || distance !== null}
+          <p class="mb-1 font-mono text-[9px] font-medium uppercase tracking-[0.07em] text-accent">
+            {beer.brewery || 'Local pour'}{beer.city ? ` · ${beer.city}` : ''}{distance !== null
+              ? ` · ${distance} km away`
+              : ''}
           </p>
-          <h3 class="mt-1 font-display text-lg font-semibold tracking-tight">{beer.name}</h3>
-        </div>
-        <Rating score={beer.score} variant="compact" />
-      </div>
-      {#if beer.description}
-        <p class="mb-3 mt-3 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-base-content/60">
-          {beer.description}
+        {/if}
+        <p class="m-0 font-mono text-[9px] uppercase tracking-[0.09em] text-base-content/50">
+          {beer.style} · {beer.reviews}
+          {beer.reviews === 1 ? 'note' : 'notes'}
         </p>
-      {/if}
-      <div class="flex flex-wrap gap-1.5">
-        {#each tags as tag}
-          <span
-            class="inline-flex items-center gap-1 rounded-md bg-base-content/5 px-2 py-1 font-mono text-[10px] font-medium tracking-wide text-base-content/60"
-          >
-            <i class="size-1 rounded-full bg-[var(--tag-dot)]" style={`--tag-dot:${tag.accent}`}></i>{tag.id}
-          </span>
-        {/each}
+        <h3 class="mt-1 font-display text-lg font-semibold tracking-tight">
+          <button class="card-link" onclick={() => onOpen(beer)}>{beer.name}</button>
+        </h3>
       </div>
+      <Rating score={beer.score} variant="compact" />
     </div>
-  </button>
+    {#if beer.description}
+      <p class="mb-3 mt-3 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-base-content/60">
+        {beer.description}
+      </p>
+    {/if}
+    <div class="flex flex-wrap gap-1.5">
+      {#each tags as tag}
+        <span
+          class="inline-flex items-center gap-1 rounded-md bg-base-content/5 px-2 py-1 font-mono text-[10px] font-medium tracking-wide text-base-content/60"
+        >
+          <i class="size-1 rounded-full bg-[var(--tag-dot)]" style={`--tag-dot:${tag.accent}`}></i>{tag.id}
+        </span>
+      {/each}
+    </div>
+  </div>
   <button
-    class="btn btn-sm btn-ghost w-full rounded-none border-t border-base-content/10 bg-primary/5 text-accent hover:bg-primary/15"
+    class="btn btn-sm btn-ghost relative z-20 w-full rounded-none border-t border-base-content/10 bg-primary/5 text-accent hover:bg-primary/15"
     type="button"
     onclick={() => onLog(beer)}
   >
@@ -147,5 +143,28 @@
   }
   .saved-heart :global(svg) {
     fill: currentColor;
+  }
+  .card-link {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Stretched hit area: the whole card opens the beer, while the save and log
+     buttons stay above it on their own layers. */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border-radius: inherit;
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .card-link:focus-visible::after {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+    border-radius: inherit;
   }
 </style>

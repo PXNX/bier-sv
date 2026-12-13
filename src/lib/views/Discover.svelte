@@ -31,38 +31,44 @@
   let locating = $state(false);
   let locationError = $state('');
 
-  let results = $derived(
-    store.catalog
-      .filter((beer) => {
-        const query = search.trim().toLowerCase();
-        const matchesSearch =
-          !query ||
-          `${beer.name} ${beer.brewery || ''} ${beer.city || ''} ${beer.type} ${beer.style} ${beer.flavors.join(' ')}`
-            .toLowerCase()
-            .includes(query);
-        const matchesType = activeType === 'All types' || beer.type === activeType;
-        const matchesFlavors = activeFlavors.every((flavor) => beer.flavors.includes(flavor));
-        const matchesSaved = !savedOnly || store.favorites.includes(beer.id);
-        return matchesSearch && matchesType && matchesFlavors && matchesSaved;
-      })
-      .map((beer) => ({
-        ...beer,
-        distance:
-          userCoords && beer.coords
-            ? Math.round(distanceKm(userCoords, { lat: beer.coords[0], lon: beer.coords[1] }))
-            : null,
-      }))
-      .filter((beer) => !userCoords || (beer.distance !== null && beer.distance <= radius))
-      .sort((a, b) =>
-        sort === 'Nearest'
-          ? (a.distance ?? 99999) - (b.distance ?? 99999)
-          : sort === 'Top rated'
-            ? b.score - a.score
-            : sort === 'Most reviewed'
-              ? b.reviews - a.reviews
-              : a.name.localeCompare(b.name),
-      ),
+  // The searchable text per beer is lowercased once per catalogue, not per keystroke.
+  let indexed = $derived(
+    store.catalog.map((beer) => ({
+      beer,
+      haystack:
+        `${beer.name} ${beer.brewery || ''} ${beer.city || ''} ${beer.type} ${beer.style} ${beer.flavors.join(' ')}`.toLowerCase(),
+    })),
   );
+  let favoriteIds = $derived(new Set(store.favorites));
+  const byName = new Intl.Collator('de');
+
+  let results = $derived.by(() => {
+    type Result = Beer & { distance?: number };
+    const query = search.trim().toLowerCase();
+    const matches: Result[] = [];
+    for (const { beer, haystack } of indexed) {
+      if (query && !haystack.includes(query)) continue;
+      if (activeType !== 'All types' && beer.type !== activeType) continue;
+      if (activeFlavors.length && !activeFlavors.every((flavor) => beer.flavors.includes(flavor))) continue;
+      if (savedOnly && !favoriteIds.has(beer.id)) continue;
+      if (userCoords && beer.coords) {
+        const distance = Math.round(distanceKm(userCoords, { lat: beer.coords[0], lon: beer.coords[1] }));
+        if (distance > radius) continue;
+        matches.push({ ...beer, distance });
+      } else if (!userCoords) {
+        matches.push(beer);
+      }
+    }
+    return matches.sort((a, b) =>
+      sort === 'Nearest'
+        ? (a.distance ?? 99999) - (b.distance ?? 99999)
+        : sort === 'Top rated'
+          ? b.score - a.score
+          : sort === 'Most reviewed'
+            ? b.reviews - a.reviews
+            : byName.compare(a.name, b.name),
+    );
+  });
 
   let filterKey = $derived(
     `${activeType}|${activeFlavors.join(',')}|${search}|${sort}|${savedOnly}|${radius}|${userCoords?.lat},${userCoords?.lon}`,
@@ -161,6 +167,7 @@
     class="btn btn-sm rounded-full {savedOnly
       ? 'btn-primary'
       : 'border border-base-content/15 bg-base-content/5 text-base-content/70 hover:text-base-content'}"
+    aria-pressed={savedOnly}
     onclick={() => (savedOnly = !savedOnly)}
   >
     <Icon name="heart" size={13} /> Saved
@@ -169,6 +176,7 @@
     class="btn btn-sm rounded-full {userCoords
       ? 'btn-primary'
       : 'border border-base-content/15 bg-base-content/5 text-base-content/70 hover:text-base-content'}"
+    aria-pressed={!!userCoords}
     onclick={findLocation}
     disabled={locating}
   >
@@ -211,7 +219,7 @@
 <div class="card mb-3.5 border border-base-content/10 bg-base-200">
   <div class="card-body gap-3 p-4">
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h3 class="m-0 font-display text-sm font-semibold">Beer type</h3>
+      <h2 class="m-0 font-display text-sm font-semibold">Beer type</h2>
       <small class="text-[10px] text-base-content/50"
         >{beerTypes.find((type) => type.id === activeType)?.description}</small
       >
@@ -222,6 +230,7 @@
           class="btn btn-xs rounded-full {activeType === type.id
             ? 'btn-primary'
             : 'border border-base-content/15 bg-base-content/5 text-base-content/60 hover:border-primary/40 hover:text-base-content'}"
+          aria-pressed={activeType === type.id}
           onclick={() => (activeType = type.id)}>{type.label}</button
         >
       {/each}
@@ -232,7 +241,7 @@
 <div class="card mb-3.5 border border-base-content/10 bg-base-200">
   <div class="card-body gap-3 p-4">
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h3 class="m-0 font-display text-sm font-semibold">Flavour focus</h3>
+      <h2 class="m-0 font-display text-sm font-semibold">Flavour focus</h2>
       <small class="text-[10px] text-base-content/50"
         >Multiple selections are combined — pick a few to narrow the board.</small
       >
@@ -243,6 +252,7 @@
           class="btn btn-xs rounded-full {activeFlavors.includes(flavor.id)
             ? 'btn-primary'
             : 'border border-base-content/15 bg-base-content/5 text-base-content/60 hover:border-primary/40 hover:text-base-content'}"
+          aria-pressed={activeFlavors.includes(flavor.id)}
           onclick={() => toggleFlavor(flavor.id)}
         >
           <span
@@ -281,7 +291,7 @@
       <div class="mb-4 grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
         <Icon name="search" size={24} />
       </div>
-      <h3 class="m-0 font-display text-xl font-semibold">No pours match that combination</h3>
+      <h2 class="m-0 font-display text-xl font-semibold">No pours match that combination</h2>
       <p class="mx-auto mb-5 mt-2 max-w-xs text-xs leading-relaxed text-base-content/60">
         Try a different style, loosen a flavour, or clear the board and start again.
       </p>

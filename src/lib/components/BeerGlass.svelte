@@ -8,10 +8,12 @@
     beer,
     size = 'mini',
     pouring = false,
+    animated = true,
   }: {
     beer: Pick<Beer, 'style' | 'type' | 'accent'>;
     size?: 'mini' | 'drawer';
     pouring?: boolean;
+    animated?: boolean;
   } = $props();
   const uid = $props.id();
 
@@ -109,9 +111,9 @@
         filter={`url(#glass-haze-blur-${uid})`}
       />
     {/if}
-    {#each bubbles as bubble}
+    {#each animated ? bubbles : bubbles.slice(0, 3) as bubble}
       <circle
-        class={`glass-bubble${bubble.surge ? ' glass-bubble--surge' : ''}`}
+        class={`glass-bubble${bubble.surge ? ' glass-bubble--surge' : ''}${animated ? '' : ' glass-bubble--still'}`}
         cx={bubble.x}
         cy="116"
         r={bubble.r}
@@ -243,6 +245,10 @@
   }
   .glass-bubble--surge {
     animation-duration: 1.6s;
+  }
+  .glass-bubble--still {
+    animation: none;
+    opacity: 0.45;
   }
   @keyframes glass-bubble-rise {
     0% {
