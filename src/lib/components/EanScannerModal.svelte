@@ -36,6 +36,7 @@
   let busy = false;
   let lastSeen = '';
   let destroyed = false;
+  let dialogEl = $state<HTMLDialogElement | null>(null);
 
   function stopCamera(): void {
     if (timer) {
@@ -173,11 +174,12 @@
     startCamera();
   }
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') onClose();
+  function onBackdrop(event: MouseEvent): void {
+    if (event.target === dialogEl) dialogEl?.close();
   }
 
   onMount(() => {
+    dialogEl?.showModal();
     startCamera();
   });
 
@@ -188,20 +190,18 @@
   });
 </script>
 
-<svelte:window onkeydown={onKeydown} />
-
-<div
-  class="modal-fade fixed inset-0 z-[65] bg-base-100/70 backdrop-blur-sm"
-  role="presentation"
-  onclick={onClose}
-></div>
-<div
-  class="modal-pop fixed left-1/2 top-1/2 z-[66] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-box border border-base-content/15 bg-base-200 p-5 shadow-2xl sm:p-8"
-  role="dialog"
-  aria-modal="true"
+<dialog
+  bind:this={dialogEl}
+  class="modal-pop m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[520px] overflow-y-auto overscroll-contain rounded-box border border-base-content/15 bg-base-200 p-5 text-base-content shadow-2xl sm:p-8"
   aria-labelledby="scan-title"
+  onclick={onBackdrop}
+  onclose={onClose}
 >
-  <button class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4" aria-label="Close" onclick={onClose}>
+  <button
+    class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4"
+    aria-label="Close"
+    onclick={() => dialogEl?.close()}
+  >
     <Icon name="close" size={18} />
   </button>
   <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">Barcode lookup</p>
@@ -258,7 +258,7 @@
           {product.brand || 'Open Food Facts'}
         </p>
         <h3 class="mb-1 mt-[3px] text-[15px] font-semibold">{product.name || 'Unnamed product'}</h3>
-        <p class="m-0 font-mono text-[10px] text-base-content/40">
+        <p class="m-0 font-mono text-[10px] text-base-content/55">
           {product.quantity || 'Size unknown'} · EAN {activeCode}
         </p>
         {#if message}<p class="mb-0 mt-1.5 text-[10px] text-primary">{message}</p>{/if}
@@ -272,7 +272,7 @@
     >
       <strong class="text-xs">{phase === 'error' ? 'Lookup failed' : 'No match yet'}</strong>
       <span class="text-base-content/60">{message}</span>
-      <small class="text-[10px] text-base-content/40"
+      <small class="text-[10px] text-base-content/55"
         >EAN {activeCode} will still be saved with your tasting.</small
       >
     </div>
@@ -281,12 +281,12 @@
   {#if phase === 'manual' || phase === 'starting' || phase === 'scanning' || phase === 'looking-up'}
     <form class="mt-[18px] grid gap-2 border-t border-base-content/15 pt-4" onsubmit={submitManual}>
       <label for="scan-code" class="text-[11px] font-bold text-base-content/60"
-        >EAN on the label <small class="font-normal text-base-content/40">8–14 digits</small></label
+        >EAN on the label <small class="font-normal text-base-content/55">8–14 digits</small></label
       >
       <div class="flex gap-[9px]">
         <input
           id="scan-code"
-          class="min-w-0 flex-1 rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 font-mono text-xs text-base-content outline-none placeholder:text-base-content/35 focus:border-primary/50"
+          class="min-w-0 flex-1 rounded-field border border-base-content/15 bg-base-content/5 px-3 py-2 font-mono text-xs text-base-content outline-none placeholder:text-base-content/50 focus:border-primary/50"
           inputmode="numeric"
           autocomplete="off"
           bind:value={manualCode}
@@ -312,25 +312,22 @@
         <Icon name="plus" size={15} /> Add review
       </button>
     {:else}
-      <button type="button" class="btn btn-ghost" onclick={onClose}>Cancel</button>
+      <button type="button" class="btn btn-ghost" onclick={() => dialogEl?.close()}>Cancel</button>
       <button type="button" class="btn btn-outline" onclick={startCamera} disabled={phase === 'starting'}>
         Use camera
       </button>
     {/if}
   </div>
-</div>
+</dialog>
 
 <style>
-  .modal-fade {
-    animation: fade-in 0.2s ease both;
+  dialog::backdrop {
+    background: color-mix(in oklab, var(--color-base-100) 70%, transparent);
+    backdrop-filter: blur(4px);
+    overscroll-behavior: contain;
   }
   .modal-pop {
     animation: pop-in 0.24s ease both;
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
   }
   @keyframes pop-in {
     from {
@@ -339,7 +336,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .modal-fade,
     .modal-pop {
       animation-duration: 0.01ms;
       animation-iteration-count: 1;

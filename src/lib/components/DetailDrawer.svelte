@@ -9,6 +9,7 @@
   import { beerPalette } from '../data/palette.ts';
   import type { Beer, Tasting } from '../types';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
+  import { onMount } from 'svelte';
 
   let {
     beer,
@@ -31,28 +32,28 @@
       .join(' · '),
   );
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') onClose();
+  let dialogEl = $state<HTMLDialogElement | null>(null);
+
+  onMount(() => {
+    dialogEl?.showModal();
+  });
+
+  function onBackdrop(event: MouseEvent): void {
+    if (event.target === dialogEl) dialogEl?.close();
   }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
-
-<div
-  class="scrim fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px]"
-  role="presentation"
-  onclick={onClose}
-></div>
-<div
-  class="slide-over fixed inset-y-0 right-0 z-[41] w-full max-w-[460px] overflow-y-auto border-l border-base-content/15 bg-base-200 p-6 shadow-[-20px_0_60px_rgba(0,0,0,0.35)] sm:p-[30px]"
-  role="dialog"
-  aria-modal="true"
+<dialog
+  bind:this={dialogEl}
+  class="slide-over m-0 ml-auto h-dvh max-h-dvh w-full max-w-[460px] overflow-y-auto overscroll-contain border-l border-base-content/15 bg-base-200 p-6 text-base-content shadow-[-20px_0_60px_rgba(0,0,0,0.35)] sm:p-[30px]"
   aria-label={`${beer.name} details`}
+  onclick={onBackdrop}
+  onclose={onClose}
 >
   <button
     class="btn btn-ghost btn-circle absolute right-[22px] top-[22px] z-10"
     aria-label="Close details"
-    onclick={onClose}
+    onclick={() => dialogEl?.close()}
   >
     <Icon name="close" size={18} />
   </button>
@@ -85,7 +86,7 @@
 
   <div class="my-[22px] grid gap-3 rounded-xl border border-base-content/10 p-[15px_18px]">
     <Rating score={beer.score} variant="hero" showLabel />
-    <p class="m-0 text-[11px] leading-[1.5] text-base-content/40">
+    <p class="m-0 text-[11px] leading-[1.5] text-base-content/55">
       Taste-led score<br />from the community and your journal
     </p>
   </div>
@@ -96,7 +97,7 @@
 
   <div class="mb-4 mt-[34px] flex items-center justify-between gap-4">
     <h2 class="m-0 font-display text-[19px] font-semibold tracking-[-0.5px]">Flavour profile</h2>
-    <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/40"
+    <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55"
       >{beer.flavors.length} notes</span
     >
   </div>
@@ -124,22 +125,16 @@
       ><Icon name="plus" size={15} /> Log this beer</button
     >
   </div>
-</div>
+</dialog>
 
 <style>
-  .scrim {
-    animation: drawer-fade 0.2s ease both;
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    overscroll-behavior: contain;
   }
   .slide-over {
     animation: drawer-slide 0.26s ease both;
-  }
-  @keyframes drawer-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
   }
   @keyframes drawer-slide {
     from {
@@ -150,7 +145,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .scrim,
     .slide-over {
       animation-duration: 0.01ms;
       animation-iteration-count: 1;

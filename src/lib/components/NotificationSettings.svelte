@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import { onMount } from 'svelte';
   import {
     notificationState,
     requestNotifications,
@@ -8,25 +9,29 @@
 
   let { onClose }: { onClose: () => void } = $props();
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') onClose();
+  let dialogEl = $state<HTMLDialogElement | null>(null);
+
+  onMount(() => {
+    dialogEl?.showModal();
+  });
+
+  function onBackdrop(event: MouseEvent): void {
+    if (event.target === dialogEl) dialogEl?.close();
   }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
-
-<div
-  class="modal-fade fixed inset-0 z-50 bg-base-100/70 backdrop-blur-sm"
-  role="presentation"
-  onclick={onClose}
-></div>
-<div
-  class="modal-pop fixed left-1/2 top-1/2 z-[51] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-box border border-base-content/15 bg-base-200 p-5 shadow-2xl sm:p-8"
-  role="dialog"
-  aria-modal="true"
+<dialog
+  bind:this={dialogEl}
+  class="modal-pop m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[480px] overflow-y-auto overscroll-contain rounded-box border border-base-content/15 bg-base-200 p-5 text-base-content shadow-2xl sm:p-8"
   aria-labelledby="notify-title"
+  onclick={onBackdrop}
+  onclose={onClose}
 >
-  <button class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4" aria-label="Close" onclick={onClose}>
+  <button
+    class="btn btn-ghost btn-sm btn-circle absolute right-4 top-4"
+    aria-label="Close"
+    onclick={() => dialogEl?.close()}
+  >
     <Icon name="close" size={18} />
   </button>
   <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-primary">Gentle nudges</p>
@@ -75,7 +80,7 @@
       >
         <span class="grid gap-[3px]">
           <strong class="text-xs font-semibold">Keep notifications on</strong>
-          <small class="text-[10px] text-base-content/40">Master switch for all nudges.</small>
+          <small class="text-[10px] text-base-content/55">Master switch for all nudges.</small>
         </span>
         <input
           type="checkbox"
@@ -92,7 +97,7 @@
       >
         <span class="grid gap-[3px]">
           <strong class="text-xs font-semibold">Saved tastings</strong>
-          <small class="text-[10px] text-base-content/40"
+          <small class="text-[10px] text-base-content/55"
             >A quick cheer when a pour lands in your journal.</small
           >
         </span>
@@ -111,7 +116,7 @@
       >
         <span class="grid gap-[3px]">
           <strong class="text-xs font-semibold">Barcode lookups</strong>
-          <small class="text-[10px] text-base-content/40"
+          <small class="text-[10px] text-base-content/55"
             >Confirm when Open Food Facts finds your bottle.</small
           >
         </span>
@@ -130,7 +135,7 @@
       >
         <span class="grid gap-[3px]">
           <strong class="text-xs font-semibold">Daily tasting reminder</strong>
-          <small class="text-[10px] text-base-content/40">A nudge at the time you choose.</small>
+          <small class="text-[10px] text-base-content/55">A nudge at the time you choose.</small>
         </span>
         <input
           type="checkbox"
@@ -154,28 +159,25 @@
         </label>
       {/if}
     </div>
-    <p class="mb-0 mt-3.5 text-[10px] leading-relaxed text-base-content/40">
+    <p class="mb-0 mt-3.5 text-[10px] leading-relaxed text-base-content/55">
       The daily reminder fires while Hopnote is open. On supported Android browsers it can also arrive in the
       background.
     </p>
   {/if}
 
   <div class="mt-[22px] flex justify-end gap-2">
-    <button type="button" class="btn btn-ghost" onclick={onClose}>Done</button>
+    <button type="button" class="btn btn-ghost" onclick={() => dialogEl?.close()}>Done</button>
   </div>
-</div>
+</dialog>
 
 <style>
-  .modal-fade {
-    animation: fade-in 0.2s ease both;
+  dialog::backdrop {
+    background: color-mix(in oklab, var(--color-base-100) 70%, transparent);
+    backdrop-filter: blur(4px);
+    overscroll-behavior: contain;
   }
   .modal-pop {
     animation: pop-in 0.24s ease both;
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
   }
   @keyframes pop-in {
     from {
@@ -184,7 +186,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .modal-fade,
     .modal-pop {
       animation-duration: 0.01ms;
       animation-iteration-count: 1;
