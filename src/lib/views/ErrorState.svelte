@@ -25,7 +25,7 @@
     <div class="absolute bottom-0 left-1/2 -translate-x-1/2">
       <BeerGlass beer={sampleBeer} size="drawer" />
     </div>
-    <span class="absolute right-1.5 top-2 font-mono text-[11px] font-medium text-base-content/40"
+    <span class="absolute right-1.5 top-2 font-mono text-[11px] font-medium text-base-content/55"
       >{status}</span
     >
   </div>

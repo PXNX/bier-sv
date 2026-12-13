@@ -11,7 +11,7 @@
   let dragging = $state(false);
   let preview = $state<number | null>(null);
 
-  let shown = $derived(preview ?? value);
+  let shown = $derived(Math.min(5, Math.max(1, preview ?? value)));
   let tone = $derived(ratingTone(shown));
   let fills = $derived(glassFills(shown));
   let percent = $derived(((shown - 1) / 4) * 100);
@@ -71,7 +71,7 @@
 >
   <div class="flex items-center gap-2.5">
     <span class="score-value font-display text-3xl font-semibold leading-none"
-      >{shown.toFixed(1)}<small class="ml-0.5 text-xs text-base-content/40">/5</small></span
+      >{shown.toFixed(1)}<small class="ml-0.5 text-xs text-base-content/55">/5</small></span
     >
     <span class="score-word font-mono text-[10px] font-medium uppercase tracking-[0.1em]">{tone.label}</span>
     <span class="ml-auto inline-flex items-end gap-0.5" aria-hidden="true">
@@ -127,7 +127,7 @@
   </div>
 
   <div
-    class="flex justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-base-content/40"
+    class="flex justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-base-content/55"
     aria-hidden="true"
   >
     <span>Session</span><span>Solid</span><span>Standout</span>

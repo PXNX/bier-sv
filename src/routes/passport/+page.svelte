@@ -28,7 +28,7 @@
     <button class="btn btn-primary btn-sm" onclick={() => window.print()}>
       <Icon name="download" size={15} /> Print / Save as PDF
     </button>
-    <p class="m-0 text-right text-[10px] text-base-content/40">
+    <p class="m-0 text-right text-[10px] text-base-content/55">
       Choose “Save as PDF” in your browser's print dialog. Nothing leaves this device.
     </p>
   </div>
@@ -48,7 +48,7 @@
       </p>
     </div>
     <div class="grid min-w-[130px] gap-1 rounded-lg border border-base-content/20 px-3.5 py-3 text-right">
-      <span class="font-mono text-[9px] uppercase tracking-wider text-base-content/40">Issued</span>
+      <span class="font-mono text-[9px] uppercase tracking-wider text-base-content/55">Issued</span>
       <strong class="text-xs">{formatDate(Date.now())}</strong>
       <small class="font-mono text-[9px] text-secondary"
         >{store.tastings.length} {store.tastings.length === 1 ? 'entry' : 'entries'}</small
@@ -58,23 +58,23 @@
 
   <div class="my-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
     <div class="rounded-lg border border-base-content/10 bg-base-content/[0.02] px-3.5 py-3">
-      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/40">Tastings</span>
+      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/55">Tastings</span>
       <strong class="mt-1 block text-sm">{store.tastings.length}</strong>
     </div>
     <div class="rounded-lg border border-base-content/10 bg-base-content/[0.02] px-3.5 py-3">
-      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/40"
+      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/55"
         >Average score</span
       >
       <strong class="mt-1 block text-sm">{store.avgScore.toFixed(1)} / 5</strong>
     </div>
     <div class="rounded-lg border border-base-content/10 bg-base-content/[0.02] px-3.5 py-3">
-      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/40"
+      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/55"
         >Favourite style</span
       >
       <strong class="mt-1 block text-sm">{store.topStyle}</strong>
     </div>
     <div class="rounded-lg border border-base-content/10 bg-base-content/[0.02] px-3.5 py-3">
-      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/40"
+      <span class="block font-mono text-[9px] uppercase tracking-wide text-base-content/55"
         >Signature flavour</span
       >
       <strong class="mt-1 block text-sm">{store.topFlavor}</strong>
@@ -102,26 +102,26 @@
   <section class="mt-7">
     <div class="mb-2.5 flex items-baseline justify-between gap-3 border-b border-base-content/10 pb-2">
       <h2 class="m-0 font-display text-base font-semibold">Best loved</h2>
-      <span class="font-mono text-[9px] text-base-content/40">Averaged across repeat pours</span>
+      <span class="font-mono text-[9px] text-base-content/55">Averaged across repeat pours</span>
     </div>
     <div class="overflow-x-auto print:overflow-visible">
       <table class="w-full border-collapse text-[10px]">
         <thead>
           <tr>
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >#</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Beer</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Pours</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Score</th
             >
           </tr>
@@ -147,30 +147,30 @@
   <section class="mt-7">
     <div class="mb-2.5 flex items-baseline justify-between gap-3 border-b border-base-content/10 pb-2">
       <h2 class="m-0 font-display text-base font-semibold">Tasting ledger</h2>
-      <span class="font-mono text-[9px] text-base-content/40">Newest first · up to 40 entries</span>
+      <span class="font-mono text-[9px] text-base-content/55">Newest first · up to 40 entries</span>
     </div>
     <div class="overflow-x-auto print:overflow-visible">
       <table class="w-full border-collapse text-[10px]">
         <thead>
           <tr>
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Date</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Beer</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Style</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Flavours</th
             >
             <th
-              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/40"
+              class="border-b border-base-content/10 px-2 py-2 text-left font-mono text-[9px] font-normal uppercase tracking-wide text-base-content/55"
               >Score</th
             >
           </tr>
@@ -183,13 +183,13 @@
               </td>
               <td class="border-b border-base-content/10 px-2 py-2 align-top">
                 {tasting.name}
-                {#if tasting.brewery}<small class="mt-0.5 block text-[9px] text-base-content/40"
+                {#if tasting.brewery}<small class="mt-0.5 block text-[9px] text-base-content/55"
                     >{tasting.brewery}</small
                   >{/if}
-                {#if detail(tasting)}<small class="mt-0.5 block text-[9px] text-base-content/40"
+                {#if detail(tasting)}<small class="mt-0.5 block text-[9px] text-base-content/55"
                     >{detail(tasting)}</small
                   >{/if}
-                {#if tasting.notes}<small class="mt-0.5 block text-[9px] italic text-base-content/40"
+                {#if tasting.notes}<small class="mt-0.5 block text-[9px] italic text-base-content/55"
                     >“{tasting.notes}”</small
                   >{/if}
               </td>
@@ -207,7 +207,7 @@
   </section>
 
   <footer
-    class="mt-7 border-t border-base-content/10 pt-3 text-center font-mono text-[9px] text-base-content/40"
+    class="mt-7 border-t border-base-content/10 pt-3 text-center font-mono text-[9px] text-base-content/55"
   >
     Printed from Hopnote. Every tasting stays on this device — no account, no cloud, no tracking.
   </footer>

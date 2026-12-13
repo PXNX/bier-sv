@@ -11,6 +11,11 @@
 
   let failed = $state(false);
 
+  $effect(() => {
+    // A new logo deserves a fresh attempt.
+    if (logo) failed = false;
+  });
+
   let initials = $derived(
     (brewery || '?')
       .replace(
@@ -26,7 +31,7 @@
   );
 </script>
 
-<span class="brewery-mark" style={`--mark-size:${size}px`} title={brewery} aria-label={brewery}>
+<span class="brewery-mark" style={`--mark-size:${size}px`} title={brewery} aria-hidden="true">
   {#if logo && !failed}
     <img src={logo} alt="" loading="lazy" onerror={() => (failed = true)} />
   {:else}

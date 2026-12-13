@@ -51,13 +51,13 @@
 
   <div class="grid grid-cols-7 gap-0.5 text-center">
     {#each weekdays as day}
-      <span class="py-1 font-mono text-[9px] uppercase tracking-wide text-base-content/35">{day}</span>
+      <span class="py-1 font-mono text-[9px] uppercase tracking-wide text-base-content/50">{day}</span>
     {/each}
     {#each days as day}
       <button
         class="btn btn-ghost btn-xs h-7 min-h-0 px-0 font-mono text-[11px] {day.selected
           ? 'btn-primary'
-          : ''} {day.inMonth ? '' : 'text-base-content/25'} {day.today && !day.selected
+          : ''} {day.inMonth ? '' : 'text-base-content/50'} {day.today && !day.selected
           ? 'border border-primary/40'
           : ''}"
         aria-label={day.key}

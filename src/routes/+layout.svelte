@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
+  import { replaceState } from '$app/navigation';
   import '../lib/styles/theme.css';
   import Icon from '#lib/components/Icon.svelte';
   import InstallPrompt from '#lib/pwa/InstallPrompt.svelte';
@@ -83,14 +84,21 @@
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
-    // App shortcuts in the installed PWA deep-link straight into a flow.
-    if (page.url.searchParams.has('scan')) openScanner();
-    else if (page.url.searchParams.has('new')) openForm();
     return stopNotifications;
   });
 
   $effect(() => {
     if (page.url.pathname !== '/discover') ui.search = '';
+  });
+
+  // App shortcuts in the installed PWA deep-link straight into a flow. Clear the
+  // parameter afterwards so reloading does not reopen the dialog or the camera.
+  $effect(() => {
+    const params = page.url.searchParams;
+    if (!params.has('scan') && !params.has('new')) return;
+    if (params.has('scan')) openScanner();
+    else openForm();
+    replaceState(page.url.pathname, page.state);
   });
 
   function saveTasting(draft: TastingDraft): void {
@@ -122,6 +130,11 @@
 </script>
 
 <div class="min-h-dvh">
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-base-200 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-base-content"
+    >Skip to content</a
+  >
   <aside
     class="fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-base-content/10 bg-base-200/95 backdrop-blur transition-[width] duration-200 lg:flex {collapsed
       ? 'w-20 px-2 py-5'
@@ -140,7 +153,7 @@
     </a>
 
     {#if !collapsed}<p
-        class="mb-2 mt-8 px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/40"
+        class="mb-2 mt-8 px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/55"
       >
         Tasting room
       </p>{/if}
@@ -177,7 +190,7 @@
 
     {#if !collapsed}
       <div class="card mx-1 mt-4 border border-base-content/10 bg-base-content/5 p-4">
-        <p class="mb-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/40">
+        <p class="mb-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/55">
           A note on taste
         </p>
         <p class="text-[11px] leading-relaxed text-base-content/60">
@@ -211,7 +224,7 @@
 
     <div class="mt-3 flex items-center justify-between px-2">
       {#if !collapsed}
-        <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/30"
+        <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/50"
           >Saved on this device</span
         >
       {/if}
@@ -242,7 +255,7 @@
       </a>
       <div class="hidden min-w-0 items-center gap-2 lg:flex">
         <span class="text-sm font-semibold">{current.label}</span>
-        <span class="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/35"
+        <span class="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/50"
           >/ {known ? page.url.pathname.replace(/^\//, '') || 'overview' : '404'}</span
         >
       </div>
@@ -253,7 +266,7 @@
         >
           <Icon name="search" size={15} />
           <input
-            class="w-full bg-transparent text-xs text-base-content outline-none placeholder:text-base-content/35"
+            class="w-full bg-transparent text-xs text-base-content outline-none placeholder:text-base-content/50"
             bind:value={ui.search}
             placeholder="Search the board"
             aria-label="Search beers"
@@ -289,13 +302,13 @@
       </button>
     </header>
 
-    <main class="mx-auto w-full max-w-[1500px] px-4 py-6 pb-24 lg:px-8 lg:pb-10">
+    <main id="main" class="mx-auto w-full max-w-[1500px] px-4 py-6 pb-24 lg:px-8 lg:pb-10">
       <svelte:boundary>
         {@render children()}
 
         {#snippet failed(error, reset)}
           <div class="mx-auto flex max-w-xl flex-col items-start gap-4 py-24">
-            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55">
               A spilled pint
             </p>
             <h1 class="font-display text-4xl font-semibold">

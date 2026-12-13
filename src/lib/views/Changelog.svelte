@@ -19,7 +19,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
-    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">Release notes</p>
+    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55">Release notes</p>
     <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight lg:text-5xl">
       What's new in <em class="text-primary not-italic">Hopnote.</em>
     </h1>
@@ -32,7 +32,7 @@
 
 <div class="mt-8 grid gap-8 lg:grid-cols-[180px_minmax(0,1fr)]">
   <aside class="hidden self-start lg:sticky lg:top-20 lg:block">
-    <p class="mb-2 px-2 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/40">Releases</p>
+    <p class="mb-2 px-2 font-mono text-[9px] uppercase tracking-[0.16em] text-base-content/55">Releases</p>
     <ul class="flex w-full flex-col gap-1 p-0">
       {#each releases as release}
         <li>
@@ -41,7 +41,7 @@
             href={`#v${release.version}`}
           >
             v{release.version}
-            <span class="font-mono text-[9px] text-base-content/30">{release.date.slice(0, 7)}</span>
+            <span class="font-mono text-[9px] text-base-content/50">{release.date.slice(0, 7)}</span>
           </a>
         </li>
       {/each}
@@ -56,7 +56,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="badge badge-primary font-mono text-[10px]">v{release.version}</span>
-                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/35"
+                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/50"
                   >{formatDate(release.date)}</span
                 >
               </div>

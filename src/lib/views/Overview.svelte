@@ -45,7 +45,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
-    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">Your tasting room</p>
+    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55">Your tasting room</p>
     <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight lg:text-5xl">
       {greeting}, <em class="text-primary not-italic">taster.</em>
     </h1>
@@ -61,35 +61,35 @@
   class="mt-6 grid gap-px overflow-hidden rounded-box border border-base-content/10 bg-base-content/10 sm:grid-cols-2 xl:grid-cols-4"
 >
   <div class="bg-base-200 p-5">
-    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/40">Tastings logged</div>
+    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/55">Tastings logged</div>
     <div class="mt-1 font-display text-3xl font-semibold text-primary">{store.tastings.length}</div>
-    <div class="mt-0.5 text-xs text-base-content/45">Your growing flavour ledger</div>
+    <div class="mt-0.5 text-xs text-base-content/55">Your growing flavour ledger</div>
   </div>
   <div class="bg-base-200 p-5">
-    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/40">Average score</div>
+    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/55">Average score</div>
     <div class="mt-1 font-display text-3xl font-semibold">
-      {store.avgScore.toFixed(1)}<span class="text-base font-normal text-base-content/40"> / 5</span>
+      {store.avgScore.toFixed(1)}<span class="text-base font-normal text-base-content/55"> / 5</span>
     </div>
     <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-base-content/10">
       <div class="h-full rounded-full bg-primary" style={`width:${(store.avgScore / 5) * 100}%`}></div>
     </div>
-    <div class="mt-1 text-xs text-base-content/45">Across every recorded pour</div>
+    <div class="mt-1 text-xs text-base-content/55">Across every recorded pour</div>
   </div>
   <div class="bg-base-200 p-5">
-    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/40">Favourite style</div>
+    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/55">Favourite style</div>
     <div class="mt-1 font-display text-2xl font-semibold">{store.topStyle}</div>
-    <div class="mt-0.5 text-xs text-base-content/45">The style you reach for most</div>
+    <div class="mt-0.5 text-xs text-base-content/55">The style you reach for most</div>
   </div>
   <div class="bg-base-200 p-5">
-    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/40">Signature flavour</div>
+    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/55">Signature flavour</div>
     <div class="mt-1 font-display text-2xl font-semibold">{store.topFlavor}</div>
-    <div class="mt-0.5 text-xs text-base-content/45">The note that keeps returning</div>
+    <div class="mt-0.5 text-xs text-base-content/55">The note that keeps returning</div>
   </div>
 </div>
 
 <div class="mb-3 mt-8 flex items-baseline justify-between gap-3">
   <h2 class="font-display text-2xl font-semibold tracking-tight">The bigger picture</h2>
-  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/35">Overview</span>
+  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/50">Overview</span>
 </div>
 
 <div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -97,7 +97,7 @@
     <div class="card-body gap-4 p-5">
       <div class="flex items-baseline justify-between gap-3">
         <h2 class="font-display text-lg font-semibold">Your flavour fingerprint</h2>
-        <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-base-content/35">All tastings</span
+        <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-base-content/50">All tastings</span
         >
       </div>
       <div class="flex flex-wrap items-center gap-6">
@@ -106,10 +106,10 @@
           {#each legend as item}
             <div class="flex items-center gap-2 text-xs text-base-content/70">
               <i class="size-2 rounded-full" style={`background:${flavorAccent(item.id)}`}></i>{item.id}
-              <strong class="ml-auto font-mono text-[10px] text-base-content/40">{item.count}</strong>
+              <strong class="ml-auto font-mono text-[10px] text-base-content/55">{item.count}</strong>
             </div>
           {/each}
-          <div class="mt-1 text-[10px] leading-relaxed text-base-content/35">
+          <div class="mt-1 text-[10px] leading-relaxed text-base-content/50">
             Six axes, drawn from every flavour you've noted.
           </div>
         </div>
@@ -132,11 +132,11 @@
             <span class="size-2.5 flex-none rounded-full" style={`background:${typeAccent(tasting.type)}`}
             ></span>
             <span class="min-w-0 flex-1">
-              <p class="font-mono text-[9px] uppercase tracking-[0.1em] text-base-content/40">
+              <p class="font-mono text-[9px] uppercase tracking-[0.1em] text-base-content/55">
                 {relativeDay(tasting.createdAt)} · {tasting.type}
               </p>
               <strong class="block truncate text-sm font-semibold">{tasting.name}</strong>
-              <small class="block truncate text-[11px] text-base-content/45"
+              <small class="block truncate text-[11px] text-base-content/55"
                 >{tasting.flavors.join(' · ')}</small
               >
             </span>
@@ -151,7 +151,7 @@
 <div class="card mt-4 border border-base-content/10 bg-base-200">
   <div class="card-body flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between">
     <div class="max-w-md">
-      <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">Your rhythm</p>
+      <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55">Your rhythm</p>
       <h2 class="mt-1 font-display text-2xl font-semibold">
         {streak}
         {streak === 1 ? 'day' : 'days'} in a row
@@ -161,7 +161,7 @@
         {bestStreak === 1 ? 'day' : 'days'} — no pressure, just the habit if it suits you.
       </p>
       <div
-        class="mt-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wide text-base-content/35"
+        class="mt-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wide text-base-content/50"
       >
         <span>Less</span>
         <i class="size-3 rounded-[3px] bg-base-content/5"></i>
@@ -192,7 +192,7 @@
   <div class="card-body gap-4 p-5">
     <div class="flex items-baseline justify-between gap-3">
       <h2 class="font-display text-lg font-semibold">Little milestones</h2>
-      <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/35"
+      <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/50"
         >{earned.length} of {milestones.length} reached</span
       >
     </div>
@@ -207,13 +207,13 @@
           <span
             class="grid size-6 flex-none place-items-center rounded-full text-[11px] {reached
               ? 'bg-primary text-primary-content'
-              : 'bg-base-content/5 text-base-content/30'}">{reached ? '✓' : '·'}</span
+              : 'bg-base-content/5 text-base-content/50'}">{reached ? '✓' : '·'}</span
           >
           <div class="min-w-0">
             <strong class="block text-xs font-semibold {reached ? '' : 'text-base-content/50'}"
               >{milestone.label}</strong
             >
-            <small class="text-[10px] leading-relaxed text-base-content/35">{milestone.hint}</small>
+            <small class="text-[10px] leading-relaxed text-base-content/50">{milestone.hint}</small>
           </div>
         </div>
       {/each}
@@ -232,7 +232,7 @@
         <BeerGlass beer={{ ...throwback, accent: typeAccent(throwback.type) }} size="drawer" />
       </div>
       <div>
-        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/40">
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55">
           From your own history
         </p>
         <h2 class="mt-1 font-display text-2xl font-semibold">Remember this one?</h2>
@@ -248,7 +248,7 @@
           <button class="btn btn-ghost btn-sm" onclick={() => onOpenBeer(throwback)}>See details</button>
         </div>
         {#if forgotten.length > 1}
-          <p class="mt-3 text-[10px] text-base-content/35">
+          <p class="mt-3 text-[10px] text-base-content/50">
             Also waiting: {forgotten
               .slice(1)
               .map((item) => item.name)
