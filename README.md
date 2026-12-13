@@ -106,7 +106,7 @@ src/
    └─ styles/theme.css     design tokens, layout and component styles
 ```
 
-Root-level config: `vite.config.js` (SvelteKit 3 plugin, static adapter, `#lib` alias), `tsconfig.json` (extends `$app/tsconfig`), `tsconfig.sw.json` (service worker emit), `bunfig.toml` (lint globals + format rules) and `vercel.json` (deploy).
+Root-level config: `vite.config.ts` (SvelteKit 3 plugin, static adapter, `#lib` alias), `tsconfig.json` (extends `$app/tsconfig`), `tsconfig.sw.json` (service worker emit), `bunfig.toml` (lint globals + format rules) and `vercel.json` (deploy).
 
 ## Stack
 

@@ -24,7 +24,7 @@ This is **Hopnote**, a static, client-side beer tasting journal built with Svelt
 | Static data & helpers | `src/lib/data/`                                                | Beer types, flavours, German brewery catalogue, helpers.                        |
 | PWA                   | `src/lib/pwa/`                                                 | Install prompt logic and banner component; assets in `static/`.                 |
 | Global styles / theme | `src/lib/styles/theme.css`                                     | Design tokens, layout, components.                                              |
-| Entry/config          | `src/app.html`, `vite.config.js`                               | Document shell, SvelteKit plugin and static adapter configuration.              |
+| Entry/config          | `src/app.html`, `vite.config.ts`                               | Document shell, SvelteKit plugin and static adapter configuration.              |
 | PWA assets            | `static/manifest.webmanifest`, `static/sw.js`, `static/icons/` | Manifest, offline cache shell, icons.                                           |
 
 ## Conventions
