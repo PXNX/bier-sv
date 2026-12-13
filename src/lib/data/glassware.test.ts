@@ -32,6 +32,11 @@ describe('glassware', () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
+  test('every glass has a distinct silhouette', () => {
+    const bodies = kinds.map((kind) => GLASSES[kind].body);
+    expect(new Set(bodies).size).toBe(bodies.length);
+  });
+
   test('liquid sits between the rim and the base', () => {
     for (const kind of kinds) {
       expect(GLASSES[kind].liquidTop).toBeGreaterThan(0);
