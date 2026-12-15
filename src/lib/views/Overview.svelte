@@ -9,6 +9,7 @@
   import { userState } from '../store/user.svelte.ts';
   import { forgottenPours } from '../data/revisit.ts';
   import BeerGlass from '../components/BeerGlass.svelte';
+  import Recommendations from '../components/Recommendations.svelte';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
   import type { Beer, Tasting, ViewId } from '../types';
 
@@ -192,6 +193,8 @@
     </div>
   </div>
 </div>
+
+<Recommendations {store} {onOpenBeer} />
 
 <div class="card mt-4 border border-base-content/10 bg-base-200">
   <div class="card-body gap-4 p-5">
