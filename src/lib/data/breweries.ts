@@ -23,7 +23,16 @@ export function brewerySlug(name: string): string {
 }
 
 /** The catalogue's breweries, each with all of its beers, sorted by name. */
-export function breweryIndex(catalog: Beer[] = [...germanBeers, ...seedBeers]): BreweryEntry[] {
+export function breweryIndex(catalog?: Beer[]): BreweryEntry[] {
+  // Without an explicit catalogue the atlas is indexed once and reused: callers
+  // treat the result as read-only (breweryBySlug does, as does the map page).
+  if (!catalog) return (atlas ??= buildIndex([...germanBeers, ...seedBeers]));
+  return buildIndex(catalog);
+}
+
+let atlas: BreweryEntry[] | undefined;
+
+function buildIndex(catalog: Beer[]): BreweryEntry[] {
   const bySlug = new Map<string, BreweryEntry>();
   for (const beer of catalog) {
     const name = (beer.brewery || '').trim();
