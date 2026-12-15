@@ -7,6 +7,8 @@
   import { flavors, profileFromFlavors, typeAccent } from '../data/beers.ts';
   import { formatAbv, formatPrice } from '../data/details.ts';
   import { beerPalette } from '../data/palette.ts';
+  import { shareTasting } from '../data/shareCard.ts';
+  import { notify } from '../store/ui.svelte.ts';
   import type { Beer, Tasting } from '../types';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
   import { onMount } from 'svelte';
@@ -33,6 +35,16 @@
   );
 
   let dialogEl = $state<HTMLDialogElement | null>(null);
+  let sharing = $state(false);
+
+  async function share(): Promise<void> {
+    if (sharing) return;
+    sharing = true;
+    const outcome = await shareTasting(beer);
+    sharing = false;
+    if (outcome === 'downloaded') notify('Share card saved as a PNG');
+    else if (outcome === 'failed') notify('Could not make the share card');
+  }
 
   onMount(() => {
     dialogEl?.showModal();
@@ -128,6 +140,15 @@
       onclick={() => store.toggleWish(beer.id)}
     >
       <Icon name="saved" size={15} />
+    </button>
+    <button
+      class="btn btn-outline btn-square"
+      aria-label="Share as a card"
+      title="Share as a card"
+      disabled={sharing}
+      onclick={share}
+    >
+      <Icon name="share" size={15} />
     </button>
     <button class="btn btn-primary flex-1 text-xs" onclick={() => onLog(beer)}
       ><Icon name="plus" size={15} /> Log this beer</button
