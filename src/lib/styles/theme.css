@@ -127,11 +127,47 @@ a {
   outline-offset: 2px;
 }
 
-/* Keep the printed beer passport on paper, not on the dark app chrome. */
+/* Paper, not the dark tasting room: flip the theme tokens to light values so
+   every utility (cards, muted text, accents) follows, and drop the app chrome. */
 @media print {
+  /* Doubled :root so the paper tokens win over daisyUI's theme variables. */
+  :root:root {
+    color-scheme: light;
+    --color-base-100: #ffffff;
+    --color-base-200: #ffffff;
+    --color-base-300: #f2f0ea;
+    --color-base-content: #141414;
+    --color-primary: #8a5a00;
+    --color-primary-content: #ffffff;
+    --color-secondary: #3f5c3a;
+    --color-secondary-content: #ffffff;
+    --color-accent: #7a5200;
+    --color-accent-content: #ffffff;
+    --color-neutral: #e8e4da;
+    --color-neutral-content: #141414;
+    --color-error: #a33a24;
+  }
   body {
     background: #fff;
     color: #111;
+  }
+  aside[aria-label='Sidebar'],
+  header.sticky,
+  nav[aria-label='Mobile navigation'] {
+    display: none !important;
+  }
+  .app-content {
+    padding-left: 0 !important;
+  }
+  main {
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  /* Backgrounds are dropped on paper unless a section asks for them. */
+  .pour-heat {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

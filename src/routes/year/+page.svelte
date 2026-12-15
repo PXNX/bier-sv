@@ -116,7 +116,7 @@
           >{review.pours} pours · {activeDays} days</span
         >
       </div>
-      <div class="overflow-x-auto pb-1">
+      <div class="pour-heat overflow-x-auto pb-1">
         <div class="inline-flex gap-[3px]">
           <div class="mr-1 flex flex-col gap-[3px] pt-4 font-mono text-[8px] text-base-content/40">
             <span class="h-[10px] leading-[10px]">Mon</span>

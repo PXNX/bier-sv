@@ -294,7 +294,7 @@
     </div>
   </aside>
 
-  <div class="{collapsed ? 'lg:pl-20' : 'lg:pl-64'} transition-[padding] duration-200">
+  <div class="app-content {collapsed ? 'lg:pl-20' : 'lg:pl-64'} transition-[padding] duration-200">
     <header
       class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-base-content/10 bg-base-100/80 px-4 backdrop-blur lg:px-6"
     >
