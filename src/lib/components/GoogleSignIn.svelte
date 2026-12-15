@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { PUBLIC_GOOGLE_CLIENT_ID } from '$app/env/public';
   import Icon from './Icon.svelte';
   import { userState } from '#lib/store/user.svelte.ts';
@@ -74,11 +74,16 @@
     document.head.appendChild(script);
   }
 
-  function toggle(): void {
+  async function toggle(): Promise<void> {
     open = !open;
     if (!open) return;
-    if (clientId) loadScript();
-    else notify('Google sign-in is not configured in this build');
+    if (!clientId) {
+      notify('Google sign-in is not configured in this build');
+      return;
+    }
+    // The Google button renders into the menu, so wait for it to be in the DOM.
+    await tick();
+    loadScript();
   }
 
   function onDocumentClick(event: MouseEvent): void {
@@ -143,7 +148,13 @@
         <p class="mt-3 text-[11px] leading-relaxed text-base-content/50">
           Your achievements are recorded under this account on this device.
         </p>
-        <button class="btn btn-ghost btn-sm mt-3 w-full" onclick={() => userState.signOut()}>
+        <button
+          class="btn btn-ghost btn-sm mt-3 w-full"
+          onclick={() => {
+            userState.signOut();
+            open = false;
+          }}
+        >
           Sign out
         </button>
       {:else}

@@ -19,10 +19,32 @@ export type Release = {
  */
 export const releases: Release[] = [
   {
+    version: '1.7.0',
+    date: '2026-12-15',
+    title: 'Achievements worth chasing',
+    summary:
+      'Sign in with Google to keep your badges under your name, and a bigger achievement board with progress on every one.',
+    changes: [
+      {
+        kind: 'added',
+        text: 'Sign in with Google from the top bar. Your achievements are kept under your account, and your journal stays on this device.',
+      },
+      {
+        kind: 'added',
+        text: 'A wider achievement board: badges for styles, flavours, streaks, breweries and more, each with a progress bar.',
+      },
+      {
+        kind: 'improved',
+        text: 'The little milestones are now part of the achievement board, and earned badges show the day you reached them.',
+      },
+    ],
+  },
+  {
     version: '1.6.0',
     date: '2026-12-13',
     title: 'A bigger brewery atlas',
-    summary: 'The Discover board now carries 1,374 real German breweries, from brewpubs to century-old houses.',
+    summary:
+      'The Discover board now carries 1,374 real German breweries, from brewpubs to century-old houses.',
     changes: [
       { kind: 'added', text: '1,174 more German breweries, each with a house beer, town and map position.' },
       {

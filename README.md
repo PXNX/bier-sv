@@ -6,7 +6,7 @@
 
 | View      | What it does                                                                                                                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview  | A personal dashboard: tasting count, average score, favourite style and signature flavour, a radar chart of your flavour fingerprint, and recent pours.                                            |
+| Overview  | A personal dashboard: tasting count, average score, favourite style and signature flavour, a radar chart of your flavour fingerprint, recent pours and an achievement board.                       |
 | Discover  | A searchable board of beer styles and flavours. Filter by beer type, combine up to twelve flavour descriptors, sort the results, save favourites, and open a detail drawer with a flavour profile. |
 | Journal   | A searchable, sortable record of every tasting, with notes and the option to delete an entry.                                                                                                      |
 | Saved     | Your shortlist of saved pours, always one tap away.                                                                                                                                                |
@@ -48,6 +48,16 @@ Open the URL printed by Vite. To create a production bundle:
 bun run build
 bun run preview
 ```
+
+### Google sign-in (optional)
+
+The account menu in the top bar can sign you in with Google, so achievements are kept under your name. Copy `.env.example` to `.env` and set a client ID:
+
+```bash
+PUBLIC_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+```
+
+Create an OAuth client (Web application) in the Google Cloud console and add the site's origin to its authorised JavaScript origins. Sign-in runs entirely in the browser through Google Identity Services - there is no backend, and the journal never leaves the device. Without a client ID the app runs normally and the menu explains that sign-in is not configured.
 
 ### Quality checks
 
