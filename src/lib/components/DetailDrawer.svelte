@@ -41,10 +41,15 @@
   async function share(): Promise<void> {
     if (sharing) return;
     sharing = true;
-    const outcome = await shareTasting(beer);
-    sharing = false;
-    if (outcome === 'downloaded') notify('Share card saved as a PNG');
-    else if (outcome === 'failed') notify('Could not make the share card');
+    try {
+      const outcome = await shareTasting(beer);
+      if (outcome === 'downloaded') notify('Share card saved as a PNG');
+      else if (outcome === 'failed') notify('Could not make the share card');
+    } catch {
+      notify('Could not make the share card');
+    } finally {
+      sharing = false;
+    }
   }
 
   onMount(() => {
