@@ -5,6 +5,7 @@
   import { replaceState } from '$app/navigation';
   import '../lib/styles/theme.css';
   import Icon from '#lib/components/Icon.svelte';
+  import GoogleSignIn from '#lib/components/GoogleSignIn.svelte';
   import InstallPrompt from '#lib/pwa/InstallPrompt.svelte';
   import { initInstallPrompt } from '#lib/pwa/install.svelte.ts';
   import { initNotifications, notifySaved, notifyScan } from '#lib/pwa/notifications.svelte.ts';
@@ -260,6 +261,7 @@
         >
       </div>
       <div class="flex-1"></div>
+      <GoogleSignIn />
       <button
         class="btn btn-ghost btn-sm btn-square"
         aria-label="View saved pours"
