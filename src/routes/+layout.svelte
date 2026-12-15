@@ -378,7 +378,10 @@
       beer={ui.selectedBeer}
       {store}
       onClose={closeBeer}
-      onLog={(beer) => openFormWith(prefillFromBeer(beer))}
+      onLog={(beer) => {
+        store.unwish(beer.id);
+        openFormWith(prefillFromBeer(beer));
+      }}
     />
   {/await}
 {/if}

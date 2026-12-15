@@ -11,6 +11,7 @@ import { HopnoteState } from './tastings.svelte.ts';
 
 const TASTINGS_KEY = 'hopnote.tastings.v1';
 const FAVORITES_KEY = 'hopnote.favorites.v1';
+const WISHLIST_KEY = 'hopnote.wishlist.v1';
 const DUELS_KEY = 'hopnote.duels.v1';
 
 afterEach(restoreLocalStorage);
@@ -233,6 +234,32 @@ describe('favourites and duels', () => {
     expect(JSON.parse(storage.getItem(FAVORITES_KEY) || '[]')).toEqual(['beer-1']);
     store.toggleFavorite('beer-1');
     expect(store.favorites).toEqual([]);
+  });
+
+  test('toggleWish adds, removes and persists', () => {
+    const { store, storage } = setup();
+    store.toggleWish('beer-2');
+    expect(store.wishlist).toEqual(['beer-2']);
+    expect(JSON.parse(storage.getItem(WISHLIST_KEY) || '[]')).toEqual(['beer-2']);
+    store.toggleWish('beer-2');
+    expect(store.wishlist).toEqual([]);
+  });
+
+  test('unwish drops a beer once it is poured', () => {
+    const { store } = setup({ [WISHLIST_KEY]: ['beer-2'] });
+    store.unwish('beer-2');
+    expect(store.wishlist).toEqual([]);
+  });
+
+  test('undo restores the want-to-try bookmark too', () => {
+    const { store } = setup({
+      [TASTINGS_KEY]: [makeTasting({ id: 'b' })],
+      [WISHLIST_KEY]: ['b'],
+    });
+    store.removeTasting('b');
+    expect(store.wishlist).toEqual([]);
+    store.undoDelete();
+    expect(store.wishlist).toEqual(['b']);
   });
 
   test('recordDuel appends a vote with a timestamp', () => {

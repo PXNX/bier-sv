@@ -121,6 +121,14 @@
       <Icon name="heart" size={15} />
       {store.favorites.includes(beer.id) ? 'Saved' : 'Save beer'}
     </button>
+    <button
+      class="btn btn-outline btn-square {store.wishlist.includes(beer.id) ? 'bookmarked text-accent' : ''}"
+      aria-label={store.wishlist.includes(beer.id) ? 'Remove from want to try' : 'Want to try'}
+      title={store.wishlist.includes(beer.id) ? 'Remove from want to try' : 'Want to try'}
+      onclick={() => store.toggleWish(beer.id)}
+    >
+      <Icon name="saved" size={15} />
+    </button>
     <button class="btn btn-primary flex-1 text-xs" onclick={() => onLog(beer)}
       ><Icon name="plus" size={15} /> Log this beer</button
     >
@@ -128,6 +136,9 @@
 </dialog>
 
 <style>
+  .bookmarked :global(svg) {
+    fill: currentColor;
+  }
   dialog::backdrop {
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(3px);

@@ -12,5 +12,8 @@
   {store}
   onNavigate={navigate}
   onOpenBeer={(beer) => (ui.selectedBeer = beer)}
-  onLog={(beer) => openFormWith(prefillFromBeer(beer))}
+  onLog={(beer) => {
+    store.unwish(beer.id);
+    openFormWith(prefillFromBeer(beer));
+  }}
 />

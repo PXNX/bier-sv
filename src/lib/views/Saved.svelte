@@ -17,18 +17,21 @@
     onLog: (beer: Beer) => void;
   } = $props();
 
-  let saved = $derived.by(() => {
-    const ids = new Set(store.favorites);
+  type Shelf = 'favourites' | 'wishlist';
+  let shelf = $state<Shelf>('favourites');
+
+  /** Resolve saved ids against the catalogue, keeping journal-only entries as cards too. */
+  function collection(ids: string[]): Beer[] {
+    const wanted = new Set(ids);
     const seen = new Set<string>();
     const list: Beer[] = [];
     for (const beer of store.catalog) {
-      if (!ids.has(beer.id)) continue;
+      if (!wanted.has(beer.id)) continue;
       list.push(beer);
       seen.add(beer.id);
     }
-    // Journal entries can be favourited too; show them as cards rather than dropping them.
     for (const tasting of store.tastings) {
-      if (!ids.has(tasting.id) || seen.has(tasting.id)) continue;
+      if (!wanted.has(tasting.id) || seen.has(tasting.id)) continue;
       list.push({
         ...tasting,
         reviews: 1,
@@ -37,7 +40,30 @@
       });
     }
     return list;
-  });
+  }
+
+  let favourites = $derived(collection(store.favorites));
+  let wishlist = $derived(collection(store.wishlist));
+  let saved = $derived(shelf === 'favourites' ? favourites : wishlist);
+
+  const shelves: { id: Shelf; label: string; icon: 'heart' | 'saved'; count: number; empty: string }[] =
+    $derived([
+      {
+        id: 'favourites',
+        label: 'Favourites',
+        icon: 'heart',
+        count: favourites.length,
+        empty: 'Tap the heart on any beer to keep the ones you loved.',
+      },
+      {
+        id: 'wishlist',
+        label: 'Want to try',
+        icon: 'saved',
+        count: wishlist.length,
+        empty: 'Tap the bookmark on any beer to build a list of the ones to hunt down.',
+      },
+    ]);
+  let current = $derived(shelves.find((item) => item.id === shelf) ?? shelves[0]);
 </script>
 
 <div class="mb-8 flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-6">
@@ -49,10 +75,10 @@
       Keep the <em class="font-medium italic text-primary">good ones.</em>
     </h1>
     <p class="mb-0 mt-3 max-w-[470px] text-[13px] leading-relaxed text-base-content/60">
-      A shortlist of the beers you want to find again. Save any beer from the board and it will live here.
+      Two shelves: the beers you want to find again, and the ones you still want to try.
     </p>
   </div>
-  {#if saved.length}
+  {#if favourites.length || wishlist.length}
     <button
       class="btn btn-ghost border border-base-content/15 bg-base-content/5 hover:bg-base-content/10"
       onclick={() => onNavigate('discover')}
@@ -62,9 +88,28 @@
   {/if}
 </div>
 
+<div class="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Saved shelves">
+  {#each shelves as item}
+    <button
+      class="btn btn-sm rounded-full {shelf === item.id
+        ? 'btn-primary'
+        : 'btn-ghost border border-base-content/15'}"
+      role="tab"
+      aria-selected={shelf === item.id}
+      onclick={() => (shelf = item.id)}
+    >
+      <Icon name={item.icon} size={14} />
+      {item.label}
+      <span class="badge badge-xs {shelf === item.id ? 'badge-neutral' : 'badge-ghost'}">{item.count}</span>
+    </button>
+  {/each}
+</div>
+
 {#if saved.length}
   <p class="mb-3.5 font-mono text-[10px] uppercase tracking-[0.1em] text-base-content/55">
-    {saved.length} saved {saved.length === 1 ? 'beer' : 'beers'}
+    {saved.length}
+    {shelf === 'favourites' ? 'favourite' : 'wanted'}
+    {saved.length === 1 ? 'beer' : 'beers'}
   </p>
   <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
     {#each saved as beer (beer.id)}
@@ -80,11 +125,13 @@
         <Icon name="hop" size={150} />
       </div>
       <div class="relative mb-[18px] grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
-        <Icon name="heart" size={24} />
+        <Icon name={current.icon} size={24} />
       </div>
-      <h2 class="relative m-0 mb-2 font-display text-xl">No saved pours yet</h2>
+      <h2 class="relative m-0 mb-2 font-display text-xl">
+        {shelf === 'favourites' ? 'No favourites yet' : 'Nothing on the want list yet'}
+      </h2>
       <p class="relative mx-auto mb-5 mt-0 max-w-[320px] text-xs leading-relaxed text-base-content/60">
-        Tap the heart on any beer in Discover to build your own shortlist of favourites.
+        {current.empty}
       </p>
       <button class="btn btn-primary relative" onclick={() => onNavigate('discover')}>
         <Icon name="discover" size={15} /> Browse the board

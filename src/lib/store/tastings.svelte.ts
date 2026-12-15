@@ -16,6 +16,7 @@ import { notify } from './ui.svelte.ts';
 
 const TASTINGS_KEY = 'hopnote.tastings.v1';
 const FAVORITES_KEY = 'hopnote.favorites.v1';
+const WISHLIST_KEY = 'hopnote.wishlist.v1';
 const DUELS_KEY = 'hopnote.duels.v1';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -91,8 +92,9 @@ function readDuels(): DuelVote[] {
 export class HopnoteState {
   tastings = $state<Tasting[]>(readTastings());
   favorites = $state<string[]>(readStrings(FAVORITES_KEY));
+  wishlist = $state<string[]>(readStrings(WISHLIST_KEY));
   duels = $state<DuelVote[]>(readDuels());
-  private lastDeleted: { tasting: Tasting; index: number; favorite: boolean } | null = null;
+  private lastDeleted: { tasting: Tasting; index: number; favorite: boolean; wished: boolean } | null = null;
 
   catalog = $derived(catalogFor(this.tastings, seedBeers, germanBeers));
   avgScore = $derived(averageScore(this.tastings));
@@ -165,22 +167,33 @@ export class HopnoteState {
     if (index < 0) return null;
     const { list, removed } = removeAt(this.tastings, index);
     if (!removed) return null;
-    this.lastDeleted = { tasting: removed, index, favorite: this.favorites.includes(id) };
+    this.lastDeleted = {
+      tasting: removed,
+      index,
+      favorite: this.favorites.includes(id),
+      wished: this.wishlist.includes(id),
+    };
     this.tastings = list;
     this.save(TASTINGS_KEY, this.tastings);
     this.favorites = this.favorites.filter((favorite) => favorite !== id);
     this.save(FAVORITES_KEY, this.favorites);
+    this.wishlist = this.wishlist.filter((wished) => wished !== id);
+    this.save(WISHLIST_KEY, this.wishlist);
     return removed;
   }
 
   undoDelete(): void {
     if (!this.lastDeleted) return;
-    const { tasting, index, favorite } = this.lastDeleted;
+    const { tasting, index, favorite, wished } = this.lastDeleted;
     this.tastings = insertAt(this.tastings, index, tasting);
     this.save(TASTINGS_KEY, this.tastings);
     if (favorite && !this.favorites.includes(tasting.id)) {
       this.favorites = [...this.favorites, tasting.id];
       this.save(FAVORITES_KEY, this.favorites);
+    }
+    if (wished && !this.wishlist.includes(tasting.id)) {
+      this.wishlist = [...this.wishlist, tasting.id];
+      this.save(WISHLIST_KEY, this.wishlist);
     }
     this.lastDeleted = null;
   }
@@ -190,6 +203,20 @@ export class HopnoteState {
       ? this.favorites.filter((favorite) => favorite !== id)
       : [...this.favorites, id];
     this.save(FAVORITES_KEY, this.favorites);
+  }
+
+  toggleWish(id: string): void {
+    this.wishlist = this.wishlist.includes(id)
+      ? this.wishlist.filter((wished) => wished !== id)
+      : [...this.wishlist, id];
+    this.save(WISHLIST_KEY, this.wishlist);
+  }
+
+  /** Once a beer is poured, it leaves the want-to-try shelf. */
+  unwish(id: string): void {
+    if (!this.wishlist.includes(id)) return;
+    this.wishlist = this.wishlist.filter((wished) => wished !== id);
+    this.save(WISHLIST_KEY, this.wishlist);
   }
 
   recordDuel(winnerId: string, loserId: string): void {

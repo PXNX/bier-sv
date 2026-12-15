@@ -23,6 +23,7 @@
   } = $props();
 
   let saved = $derived(store.favorites.includes(beer.id));
+  let wished = $derived(store.wishlist.includes(beer.id));
   let tags = $derived(
     beer.flavors.map((flavor) => ({
       id: flavor,
@@ -77,14 +78,26 @@
 <article
   class="card group relative overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-base-content/20 hover:shadow-xl"
 >
-  <button
-    class="btn btn-circle btn-sm absolute right-3 top-3 z-20 {saved
-      ? 'border border-primary/40 bg-primary/20 text-primary'
-      : 'border border-base-content/20 bg-base-300/60 text-base-content/70 hover:border-primary/40 hover:text-primary'}"
-    class:saved-heart={saved}
-    aria-label={saved ? `Unsave ${beer.name}` : `Save ${beer.name}`}
-    onclick={() => store.toggleFavorite(beer.id)}><Icon name="heart" size={15} /></button
-  >
+  <div class="absolute right-3 top-3 z-20 flex gap-1.5">
+    <button
+      class="btn btn-circle btn-sm {saved
+        ? 'border border-primary/40 bg-primary/20 text-primary'
+        : 'border border-base-content/20 bg-base-300/60 text-base-content/70 hover:border-primary/40 hover:text-primary'}"
+      class:saved-heart={saved}
+      aria-label={saved ? `Unsave ${beer.name}` : `Save ${beer.name}`}
+      title={saved ? 'Remove from favourites' : 'Add to favourites'}
+      onclick={() => store.toggleFavorite(beer.id)}><Icon name="heart" size={15} /></button
+    >
+    <button
+      class="btn btn-circle btn-sm {wished
+        ? 'border border-accent/40 bg-accent/20 text-accent'
+        : 'border border-base-content/20 bg-base-300/60 text-base-content/70 hover:border-accent/40 hover:text-accent'}"
+      class:wished-bookmark={wished}
+      aria-label={wished ? `Remove ${beer.name} from want to try` : `Want to try ${beer.name}`}
+      title={wished ? 'Remove from want to try' : 'Want to try'}
+      onclick={() => store.toggleWish(beer.id)}><Icon name="saved" size={15} /></button
+    >
+  </div>
   <div class="pour-visual relative h-36 overflow-hidden" style={`--accent:${beerPalette(beer).glow}`}>
     {#if showTypeBadge}
       <span
@@ -188,6 +201,9 @@
     transform: translateX(-50%) translateY(-4px) scale(1.06);
   }
   .saved-heart :global(svg) {
+    fill: currentColor;
+  }
+  .wished-bookmark :global(svg) {
     fill: currentColor;
   }
   .card-link {
