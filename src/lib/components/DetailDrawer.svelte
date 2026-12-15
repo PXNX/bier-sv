@@ -5,6 +5,7 @@
   import RadarChart from './charts/RadarChart.svelte';
   import Rating from './Rating.svelte';
   import { flavors, profileFromFlavors, typeAccent } from '../data/beers.ts';
+  import { brewerySlug } from '../data/breweries.ts';
   import { formatAbv, formatPrice } from '../data/details.ts';
   import { beerPalette } from '../data/palette.ts';
   import { shareTasting } from '../data/shareCard.ts';
@@ -85,9 +86,13 @@
   {#if beer.brewery}
     <div class="mb-1 flex items-center gap-[11px]">
       <BreweryMark brewery={beer.brewery} logo={beer.logo} size={44} />
-      <p class="m-0 font-mono text-[10px] font-medium uppercase tracking-[0.8px] text-accent">
+      <a
+        class="font-mono text-[10px] font-medium uppercase tracking-[0.8px] text-accent hover:underline"
+        href={`/brewery/${brewerySlug(beer.brewery)}`}
+        onclick={() => dialogEl?.close()}
+      >
         {beer.brewery}{beer.city ? ` · ${beer.city}` : ''}
-      </p>
+      </a>
     </div>
   {/if}
   <p class="m-0 text-xs text-base-content/60">

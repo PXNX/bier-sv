@@ -6,6 +6,7 @@
   import { yearCalendar, type CalendarDay } from '#lib/data/streaks.ts';
   import { MONTH_LABELS, tastingsIn, yearReview, yearsIn } from '#lib/data/review.ts';
   import { topPours } from '#lib/data/rankings.ts';
+  import { brewerySlug } from '#lib/data/breweries.ts';
   import { state as store } from '#lib/store/tastings.svelte.ts';
 
   let years = $derived(yearsIn(store.tastings));
@@ -250,12 +251,15 @@
         <h2 class="m-0 font-display text-lg font-semibold">Houses of the year</h2>
         <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
           {#each review.topBreweries as brewery}
-            <div class="rounded-lg border border-base-content/5 bg-base-content/[0.02] px-3 py-2.5">
+            <a
+              class="rounded-lg border border-base-content/5 bg-base-content/[0.02] px-3 py-2.5 hover:border-primary/30 hover:bg-primary/5"
+              href={`/brewery/${brewerySlug(brewery.id)}`}
+            >
               <strong class="block truncate text-xs font-semibold">{brewery.id}</strong>
               <small class="text-[10px] text-base-content/50"
                 >{brewery.count} {brewery.count === 1 ? 'pour' : 'pours'}</small
               >
-            </div>
+            </a>
           {/each}
         </div>
       </div>
