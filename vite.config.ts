@@ -14,6 +14,11 @@ export default defineConfig({
   ],
   server: {
     allowedHosts: true,
+    // A production build lands in build/, next to the sources; without this the
+    // dev server reloads for every one of its output files while it runs.
+    watch: {
+      ignored: ['**/build/**'],
+    },
   },
   // MapLibre spawns a module worker; pre-bundling it breaks that worker URL in dev.
   optimizeDeps: {
