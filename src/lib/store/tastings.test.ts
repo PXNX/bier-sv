@@ -226,6 +226,36 @@ describe('removeTasting and undoDelete', () => {
   });
 });
 
+describe('merge (restored backup)', () => {
+  test('adds unknown tastings, keeps the existing and sorts newest first', () => {
+    const { store } = setup({ [TASTINGS_KEY]: [makeTasting({ id: 'old', createdAt: 100 })] });
+    const added = store.merge({
+      tastings: [makeTasting({ id: 'new', createdAt: 300 }), makeTasting({ id: 'old', createdAt: 100 })],
+    });
+    expect(added).toBe(1);
+    expect(store.tastings.map((tasting) => tasting.id)).toEqual(['new', 'old']);
+  });
+
+  test('unions favourites and want-to-try and ignores damaged entries', () => {
+    const { store } = setup({ [FAVORITES_KEY]: ['a'], [WISHLIST_KEY]: ['w1'] });
+    store.merge({ favorites: ['a', 'b', 42], wishlist: ['w2'] });
+    expect(store.favorites).toEqual(['a', 'b']);
+    expect(store.wishlist).toEqual(['w1', 'w2']);
+  });
+
+  test('adds only duels that are not already recorded', () => {
+    const duel = { winnerId: 'a', loserId: 'b', at: 1 };
+    const { store } = setup({ [DUELS_KEY]: [duel] });
+    store.merge({ duels: [duel, { winnerId: 'b', loserId: 'c', at: 2 }] });
+    expect(store.duels).toHaveLength(2);
+  });
+
+  test('ignores a journal that is not an object of lists', () => {
+    const { store } = setup();
+    expect(store.merge({ tastings: 'nope', favorites: 7, duels: {} })).toBe(0);
+  });
+});
+
 describe('favourites and duels', () => {
   test('toggleFavorite adds then removes and persists', () => {
     const { store, storage } = setup();

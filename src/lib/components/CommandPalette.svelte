@@ -3,7 +3,7 @@
   import Icon from './Icon.svelte';
   import { navigate, pathFor } from '#lib/navigation.ts';
   import { userState } from '#lib/store/user.svelte.ts';
-  import { openForm, openNotifications, openScanner } from '#lib/store/ui.svelte.ts';
+  import { openBackup, openForm, openNotifications, openScanner } from '#lib/store/ui.svelte.ts';
 
   let { onClose }: { onClose: () => void } = $props();
 
@@ -31,6 +31,7 @@
       { id: 'new', label: 'Log a tasting', group: 'Do', hint: 'N', run: openForm },
       { id: 'scan', label: 'Scan a barcode', group: 'Do', run: openScanner },
       { id: 'notifications', label: 'Notification settings', group: 'Do', run: openNotifications },
+      { id: 'backup', label: 'Back up or restore', group: 'Do', run: openBackup },
     );
     if (userState.user) {
       list.push({

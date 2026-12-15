@@ -8,6 +8,7 @@ export const ui = $state({
   showScanner: false,
   showNotifications: false,
   showPalette: false,
+  showBackup: false,
   scanPrefill: null as TastingPrefill | null,
   editingId: null as string | null,
   celebrate: null as Tasting | null,
@@ -81,6 +82,14 @@ export function openPalette(): void {
 
 export function closePalette(): void {
   ui.showPalette = false;
+}
+
+export function openBackup(): void {
+  ui.showBackup = true;
+}
+
+export function closeBackup(): void {
+  ui.showBackup = false;
 }
 
 export function celebratePour(beer: Tasting): void {

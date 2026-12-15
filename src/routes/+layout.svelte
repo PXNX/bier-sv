@@ -23,6 +23,8 @@
     closeNotifications,
     openPalette,
     closePalette,
+    openBackup,
+    closeBackup,
     celebratePour,
     endPour,
     closeBeer,
@@ -256,6 +258,17 @@
         Changelog{/if}
     </a>
 
+    <button
+      class="mx-1 mt-2 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold text-base-content/50 hover:bg-base-content/5 hover:text-base-content"
+      class:justify-center={collapsed}
+      aria-label="Backup and restore"
+      title="Backup and restore"
+      onclick={openBackup}
+    >
+      <Icon name="download" size={14} />{#if !collapsed}
+        Backup{/if}
+    </button>
+
     <div class="mt-3 flex items-center justify-between px-2">
       {#if !collapsed}
         <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-base-content/50"
@@ -418,6 +431,12 @@
         openFormWith(prefillFromBeer(beer));
       }}
     />
+  {/await}
+{/if}
+
+{#if ui.showBackup}
+  {#await import('#lib/components/BackupModal.svelte') then { default: BackupModal }}
+    <BackupModal onClose={closeBackup} />
   {/await}
 {/if}
 

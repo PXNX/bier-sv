@@ -79,14 +79,19 @@ function readStrings(key: string): string[] {
   return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [];
 }
 
+function toDuelVote(value: unknown): DuelVote | null {
+  if (!isRecord(value) || typeof value.winnerId !== 'string' || typeof value.loserId !== 'string')
+    return null;
+  return {
+    winnerId: value.winnerId,
+    loserId: value.loserId,
+    at: typeof value.at === 'number' && Number.isFinite(value.at) ? value.at : 0,
+  };
+}
+
 function readDuels(): DuelVote[] {
   const raw = readJson<unknown>(browserStorage(), DUELS_KEY, []);
-  return Array.isArray(raw)
-    ? raw.filter(
-        (item): item is DuelVote =>
-          isRecord(item) && typeof item.winnerId === 'string' && typeof item.loserId === 'string',
-      )
-    : [];
+  return Array.isArray(raw) ? raw.map(toDuelVote).filter((vote): vote is DuelVote => vote !== null) : [];
 }
 
 export class HopnoteState {
@@ -222,6 +227,62 @@ export class HopnoteState {
   recordDuel(winnerId: string, loserId: string): void {
     this.duels = [...this.duels, { winnerId, loserId, at: Date.now() }];
     this.save(DUELS_KEY, this.duels);
+  }
+
+  /** Everything a backup file needs, as plain data. */
+  snapshot(): { tastings: Tasting[]; favorites: string[]; wishlist: string[]; duels: DuelVote[] } {
+    return {
+      tastings: [...this.tastings],
+      favorites: [...this.favorites],
+      wishlist: [...this.wishlist],
+      duels: [...this.duels],
+    };
+  }
+
+  /**
+   * Fold a restored backup into this device without dropping anything already
+   * here. Unknown entries are ignored like any other damaged stored data.
+   * Returns how many tastings were new.
+   */
+  merge(journal: { tastings?: unknown; favorites?: unknown; wishlist?: unknown; duels?: unknown }): number {
+    const incoming = Array.isArray(journal.tastings)
+      ? journal.tastings.map(normalizeTasting).filter((tasting): tasting is Tasting => tasting !== null)
+      : [];
+    const known = new Set(this.tastings.map((tasting) => tasting.id));
+    const added = incoming.filter((tasting) => !known.has(tasting.id));
+    if (added.length) {
+      this.tastings = [...this.tastings, ...added].sort((a, b) => b.createdAt - a.createdAt);
+      this.save(TASTINGS_KEY, this.tastings);
+    }
+
+    const merged = (current: string[], value: unknown): string[] => [
+      ...new Set([
+        ...current,
+        ...(Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []),
+      ]),
+    ];
+    const favorites = merged(this.favorites, journal.favorites);
+    if (favorites.length !== this.favorites.length) {
+      this.favorites = favorites;
+      this.save(FAVORITES_KEY, favorites);
+    }
+    const wishlist = merged(this.wishlist, journal.wishlist);
+    if (wishlist.length !== this.wishlist.length) {
+      this.wishlist = wishlist;
+      this.save(WISHLIST_KEY, wishlist);
+    }
+
+    const duelKey = (vote: DuelVote): string => `${vote.winnerId}>${vote.loserId}@${vote.at}`;
+    const seen = new Set(this.duels.map(duelKey));
+    const freshDuels = (Array.isArray(journal.duels) ? journal.duels : [])
+      .map(toDuelVote)
+      .filter((vote): vote is DuelVote => vote !== null && !seen.has(duelKey(vote)));
+    if (freshDuels.length) {
+      this.duels = [...this.duels, ...freshDuels];
+      this.save(DUELS_KEY, this.duels);
+    }
+
+    return added.length;
   }
 }
 

@@ -43,6 +43,39 @@ export class AchievementsState {
     return Object.keys(this.earnedFor(userId)).length;
   }
 
+  /** A copy of the earned records, for a backup file. */
+  snapshot(): Record<string, EarnedAchievements> {
+    return Object.fromEntries(Object.entries(this.records).map(([key, earned]) => [key, { ...earned }]));
+  }
+
+  /** Fold backed-up records in, keeping the earliest date each badge was earned. */
+  merge(records: unknown): number {
+    if (!isRecord(records)) return 0;
+    const next: Records = { ...this.records };
+    let added = 0;
+    let changed = false;
+    for (const [key, value] of Object.entries(records)) {
+      if (!isRecord(value)) continue;
+      const current = { ...(next[key] || {}) };
+      for (const [id, at] of Object.entries(value)) {
+        if (typeof at !== 'number' || !Number.isFinite(at)) continue;
+        if (current[id] === undefined) {
+          current[id] = at;
+          added += 1;
+          changed = true;
+        } else if (at < current[id]) {
+          current[id] = at;
+          changed = true;
+        }
+      }
+      next[key] = current;
+    }
+    if (!changed) return 0;
+    this.records = next;
+    writeJson(browserStorage(), EARNED_KEY, next);
+    return added;
+  }
+
   /** Record everything the journal has reached; returns the ids that were new. */
   sync(userId: string | null, tastings: Tasting[], now = Date.now()): string[] {
     const key = AchievementsState.keyFor(userId);

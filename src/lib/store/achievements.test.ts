@@ -52,4 +52,27 @@ describe('AchievementsState', () => {
     expect(state.earnedFor(null)).not.toEqual(state.earnedFor('google-1'));
     expect(state.earnedFor('google-1')['first-pour']).toBe(NOW + 1);
   });
+
+  test('merges a backup keeping the earliest date a badge was earned', () => {
+    installLocalStorage({ [EARNED_KEY]: { 'google-1': { 'first-pour': NOW } } });
+    const state = new AchievementsState();
+    expect(
+      state.merge({
+        'google-1': { 'first-pour': NOW + 5, 'ten-pours': NOW },
+        'google-2': { 'first-pour': NOW },
+        broken: 'nope',
+      }),
+    ).toBe(2);
+    expect(state.earnedFor('google-1')).toEqual({ 'first-pour': NOW, 'ten-pours': NOW });
+    expect(state.earnedFor('google-2')).toEqual({ 'first-pour': NOW });
+    expect(state.merge('nope')).toBe(0);
+  });
+
+  test('snapshot returns a copy that cannot change the store', () => {
+    installLocalStorage({ [EARNED_KEY]: { 'google-1': { 'first-pour': NOW } } });
+    const state = new AchievementsState();
+    const snapshot = state.snapshot();
+    snapshot['google-1']['first-pour'] = 0;
+    expect(state.earnedFor('google-1')['first-pour']).toBe(NOW);
+  });
 });
