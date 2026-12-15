@@ -64,8 +64,12 @@
     '/changelog': 'Changelog',
     '/passport': 'Beer passport',
   };
-  let known = $derived(page.url.pathname in titles);
-  let current = $derived({ label: titles[page.url.pathname] ?? 'Page not found' });
+  let known = $derived(page.url.pathname in titles || page.url.pathname.startsWith('/brewery/'));
+  let current = $derived({
+    label: page.url.pathname.startsWith('/brewery/')
+      ? 'Brewery'
+      : (titles[page.url.pathname] ?? 'Page not found'),
+  });
   let savedCount = $derived(store.favorites.length);
 
   /** Desktop users can fold the sidebar down to an icon rail to reclaim width. */
