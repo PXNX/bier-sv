@@ -57,6 +57,29 @@ export function longestStreak(tastings: Tasting[]): number {
   return best;
 }
 
+/** A Monday-first grid of every day in a calendar year, padded to whole weeks. */
+export function yearCalendar(tastings: Tasting[], year: number, now = new Date()): CalendarDay[][] {
+  const counts = countsByDay(tastings);
+  const prefix = `${year}-`;
+  const todayKey = dateKey(now);
+  const start = new Date(year, 0, 1);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const end = new Date(year, 11, 31);
+  const weeks: CalendarDay[][] = [];
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    const week: CalendarDay[] = [];
+    for (let index = 0; index < 7; index += 1) {
+      const key = dateKey(cursor);
+      // Padding days belong to other years; they stay empty so the year reads honestly.
+      week.push({ key, count: key.startsWith(prefix) ? counts.get(key) || 0 : 0, today: key === todayKey });
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    weeks.push(week);
+  }
+  return weeks;
+}
+
 /** A Monday-first grid of the last `weeks` weeks, ending with today. */
 export function pourCalendar(tastings: Tasting[], now = new Date(), weeks = 5): CalendarDay[][] {
   const counts = countsByDay(tastings);

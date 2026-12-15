@@ -59,6 +59,7 @@
     '/journal': 'Journal',
     '/saved': 'Saved',
     '/insights': 'Insights',
+    '/year': 'Year in review',
     '/changelog': 'Changelog',
     '/passport': 'Beer passport',
   };

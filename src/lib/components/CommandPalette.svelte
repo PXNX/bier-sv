@@ -15,6 +15,7 @@
     { id: 'journal', label: 'Journal' },
     { id: 'saved', label: 'Saved pours' },
     { id: 'insights', label: 'Insights' },
+    { id: 'year', label: 'Year in review' },
     { id: 'passport', label: 'Beer passport' },
     { id: 'changelog', label: 'Changelog' },
   ];

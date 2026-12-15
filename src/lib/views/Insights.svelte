@@ -94,6 +94,9 @@
     <a class="btn btn-ghost border border-base-content/15 bg-base-content/5" href="/passport"
       ><Icon name="download" size={15} /> Beer passport</a
     >
+    <a class="btn btn-ghost border border-base-content/15 bg-base-content/5" href="/year"
+      ><Icon name="clock" size={15} /> Year in review</a
+    >
     <button
       class="btn btn-ghost border border-base-content/15 bg-base-content/5"
       onclick={() => onNavigate('journal')}><Icon name="journal" size={15} /> Open journal</button
