@@ -21,21 +21,49 @@ export const releases: Release[] = [
   {
     version: '1.7.0',
     date: '2026-12-15',
-    title: 'Achievements worth chasing',
+    title: 'A map, a year, and a backup',
     summary:
-      'Sign in with Google to keep your badges under your name, and a bigger achievement board with progress on every one.',
+      'The atlas becomes a map, the year gets its own review, and your journal can finally be backed up - plus a command palette, a share card and two saved shelves.',
     changes: [
       {
         kind: 'added',
-        text: 'Sign in with Google from the top bar. Your achievements are kept under your account, and your journal stays on this device.',
+        text: 'A brewery map: every house in the atlas pinned on a MapLibre map, with clusters, search and a near-me button.',
       },
       {
         kind: 'added',
-        text: 'A wider achievement board: badges for styles, flavours, streaks, breweries and more, each with a progress bar.',
+        text: 'A page for every brewery, with its beers, your pours there and a link straight to the map.',
+      },
+      {
+        kind: 'added',
+        text: 'A year in review with a full-year pouring heatmap, pours by month, the best pours and houses of the year.',
+      },
+      {
+        kind: 'added',
+        text: 'Backup and restore: download your whole journal as a file and merge it back on any device - nothing is overwritten.',
+      },
+      {
+        kind: 'added',
+        text: 'A share card: export any tasting as a tall PNG with its glass, score, flavours and notes.',
+      },
+      {
+        kind: 'added',
+        text: 'Suggestions from your palate and a seasonal shelf on the Overview, plus a side-by-side comparison in Insights.',
+      },
+      {
+        kind: 'added',
+        text: 'A command palette (Ctrl/⌘ K) with keyboard shortcuts - N starts a new tasting.',
+      },
+      {
+        kind: 'added',
+        text: 'Sign in with Google from the top bar. Achievements are kept per account, and your journal stays on this device.',
       },
       {
         kind: 'improved',
-        text: 'The little milestones are now part of the achievement board, and earned badges show the day you reached them.',
+        text: 'Fifteen achievements with progress bars replace the little milestones, and earned badges show the day you reached them.',
+      },
+      {
+        kind: 'improved',
+        text: 'Saved pours now split into favourites (heart) and want to try (bookmark), and the journal search covers brewery and town.',
       },
     ],
   },
