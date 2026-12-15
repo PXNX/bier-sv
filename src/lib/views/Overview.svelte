@@ -4,7 +4,7 @@
   import Rating from '../components/Rating.svelte';
   import { flavorAccent, relativeDay, typeAccent } from '../data/beers.ts';
   import { currentStreak, longestStreak, pourCalendar } from '../data/streaks.ts';
-  import { earnedMilestones, milestones } from '../data/milestones.ts';
+  import { achievementProgress } from '../data/achievements.ts';
   import { forgottenPours } from '../data/revisit.ts';
   import BeerGlass from '../components/BeerGlass.svelte';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
@@ -32,7 +32,8 @@
   let streak = $derived(currentStreak(store.tastings));
   let bestStreak = $derived(longestStreak(store.tastings));
   let calendar = $derived(pourCalendar(store.tastings, new Date(), 5));
-  let earned = $derived(earnedMilestones(store.tastings));
+  let achievements = $derived(achievementProgress(store.tastings));
+  let earned = $derived(achievements.filter((achievement) => achievement.done));
   let forgotten = $derived(forgottenPours(store.tastings));
 
   function pourLevel(count: number): string {
@@ -191,29 +192,39 @@
 <div class="card mt-4 border border-base-content/10 bg-base-200">
   <div class="card-body gap-4 p-5">
     <div class="flex items-baseline justify-between gap-3">
-      <h2 class="font-display text-lg font-semibold">Little milestones</h2>
+      <h2 class="font-display text-lg font-semibold">Achievements</h2>
       <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/50"
-        >{earned.length} of {milestones.length} reached</span
+        >{earned.length} of {achievements.length} earned</span
       >
     </div>
     <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-      {#each milestones as milestone}
-        {@const reached = earned.includes(milestone.id)}
+      {#each achievements as achievement}
         <div
-          class="flex items-start gap-3 rounded-lg border px-3 py-2.5 {reached
+          class="flex items-start gap-3 rounded-lg border px-3 py-2.5 {achievement.done
             ? 'border-primary/25 bg-primary/5'
             : 'border-base-content/5 bg-base-content/[0.02]'}"
         >
           <span
-            class="grid size-6 flex-none place-items-center rounded-full text-[11px] {reached
+            class="grid size-6 flex-none place-items-center rounded-full text-[11px] {achievement.done
               ? 'bg-primary text-primary-content'
-              : 'bg-base-content/5 text-base-content/50'}">{reached ? '✓' : '·'}</span
+              : 'bg-base-content/5 text-base-content/50'}">{achievement.done ? '✓' : '·'}</span
           >
-          <div class="min-w-0">
-            <strong class="block text-xs font-semibold {reached ? '' : 'text-base-content/50'}"
-              >{milestone.label}</strong
-            >
-            <small class="text-[10px] leading-relaxed text-base-content/50">{milestone.hint}</small>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <strong class="block text-xs font-semibold {achievement.done ? '' : 'text-base-content/50'}"
+                >{achievement.label}</strong
+              >
+              <span class="flex-none font-mono text-[9px] text-base-content/45"
+                >{achievement.value}/{achievement.target}</span
+              >
+            </div>
+            <small class="text-[10px] leading-relaxed text-base-content/50">{achievement.hint}</small>
+            <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-base-content/10">
+              <div
+                class="h-full rounded-full {achievement.done ? 'bg-primary' : 'bg-primary/45'}"
+                style={`width:${(achievement.value / achievement.target) * 100}%`}
+              ></div>
+            </div>
           </div>
         </div>
       {/each}

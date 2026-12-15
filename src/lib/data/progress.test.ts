@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { earnedMilestones, milestoneLabel } from './milestones.ts';
+import { achievementLabel, earnedAchievements } from './achievements.ts';
 import { topPours } from './rankings.ts';
 import type { Tasting } from '../types';
 
@@ -25,17 +25,17 @@ const journal = [
   tasting('c', 'Gose', 'Sour & wild', 4.2, ['Sour', 'Fruity']),
 ];
 
-describe('milestones', () => {
+describe('achievements', () => {
   test('earns badges from the journal', () => {
-    const earned = earnedMilestones(journal);
-    expect(earned).toContain('first');
-    expect(earned).toContain('sour');
-    expect(earned).not.toContain('ten');
+    const earned = earnedAchievements(journal);
+    expect(earned).toContain('first-pour');
+    expect(earned).toContain('sour-adventurer');
+    expect(earned).not.toContain('ten-pours');
   });
 
   test('an empty journal earns nothing and labels resolve', () => {
-    expect(earnedMilestones([])).toEqual([]);
-    expect(milestoneLabel('sour')).toBe('Sour adventurer');
+    expect(earnedAchievements([])).toEqual([]);
+    expect(achievementLabel('sour-adventurer')).toBe('Sour adventurer');
   });
 });
 

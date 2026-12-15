@@ -27,7 +27,7 @@
 
   import { navigate, pathFor } from '#lib/navigation.ts';
   import { prefillFromBeer } from '#lib/data/prefill.ts';
-  import { earnedMilestones, milestoneLabel } from '#lib/data/milestones.ts';
+  import { achievementLabel, earnedAchievements } from '#lib/data/achievements.ts';
   import { SUPPORT_URL } from '#lib/data/support.ts';
   import type { TastingDraft, TastingPrefill, ViewId } from '#lib/types.ts';
 
@@ -109,11 +109,11 @@
       notify('Tasting updated');
       return;
     }
-    const before = earnedMilestones(store.tastings);
+    const before = earnedAchievements(store.tastings);
     const saved = store.addTasting(draft);
-    const fresh = earnedMilestones(store.tastings).find((id) => !before.includes(id));
+    const fresh = earnedAchievements(store.tastings).find((id) => !before.includes(id));
     closeForm();
-    notify(fresh ? `New milestone — ${milestoneLabel(fresh)}` : 'Tasting saved to your journal');
+    notify(fresh ? `New achievement — ${achievementLabel(fresh)}` : 'Tasting saved to your journal');
     notifySaved(draft.name);
     celebratePour(saved);
   }
