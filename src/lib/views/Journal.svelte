@@ -86,7 +86,7 @@
         return (
           matchesDay &&
           (!query ||
-            `${tasting.name} ${tasting.type} ${tasting.flavors.join(' ')} ${tasting.notes}`
+            `${tasting.name} ${tasting.brewery} ${tasting.city ?? ''} ${tasting.type} ${tasting.flavors.join(' ')} ${tasting.notes}`
               .toLowerCase()
               .includes(query))
         );
