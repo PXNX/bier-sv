@@ -10,6 +10,8 @@
   import { initInstallPrompt } from '#lib/pwa/install.svelte.ts';
   import { initNotifications, notifySaved, notifyScan } from '#lib/pwa/notifications.svelte.ts';
   import { state as store } from '#lib/store/tastings.svelte.ts';
+  import { achievementsState } from '#lib/store/achievements.svelte.ts';
+  import { userState } from '#lib/store/user.svelte.ts';
   import {
     ui,
     openForm,
@@ -90,6 +92,11 @@
 
   $effect(() => {
     if (page.url.pathname !== '/discover') ui.search = '';
+  });
+
+  // Keep the achievement record of whoever is signed in in step with the journal.
+  $effect(() => {
+    achievementsState.sync(userState.user?.id ?? null, store.tastings);
   });
 
   // App shortcuts in the installed PWA deep-link straight into a flow. Clear the

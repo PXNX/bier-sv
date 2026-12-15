@@ -5,6 +5,8 @@
   import { flavorAccent, relativeDay, typeAccent } from '../data/beers.ts';
   import { currentStreak, longestStreak, pourCalendar } from '../data/streaks.ts';
   import { achievementProgress } from '../data/achievements.ts';
+  import { achievementsState } from '../store/achievements.svelte.ts';
+  import { userState } from '../store/user.svelte.ts';
   import { forgottenPours } from '../data/revisit.ts';
   import BeerGlass from '../components/BeerGlass.svelte';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
@@ -34,6 +36,8 @@
   let calendar = $derived(pourCalendar(store.tastings, new Date(), 5));
   let achievements = $derived(achievementProgress(store.tastings));
   let earned = $derived(achievements.filter((achievement) => achievement.done));
+  let records = $derived(achievementsState.earnedFor(userState.user?.id ?? null));
+  let owner = $derived(userState.user?.name.split(/\s+/)[0] || '');
   let forgotten = $derived(forgottenPours(store.tastings));
 
   function pourLevel(count: number): string {
@@ -194,7 +198,7 @@
     <div class="flex items-baseline justify-between gap-3">
       <h2 class="font-display text-lg font-semibold">Achievements</h2>
       <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-base-content/50"
-        >{earned.length} of {achievements.length} earned</span
+        >{earned.length} of {achievements.length} earned{owner ? ` · ${owner}` : ''}</span
       >
     </div>
     <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -218,7 +222,11 @@
                 >{achievement.value}/{achievement.target}</span
               >
             </div>
-            <small class="text-[10px] leading-relaxed text-base-content/50">{achievement.hint}</small>
+            <small class="text-[10px] leading-relaxed text-base-content/50"
+              >{achievement.done && records[achievement.id]
+                ? `Earned ${relativeDay(records[achievement.id]).toLowerCase()}`
+                : achievement.hint}</small
+            >
             <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-base-content/10">
               <div
                 class="h-full rounded-full {achievement.done ? 'bg-primary' : 'bg-primary/45'}"
