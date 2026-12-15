@@ -11,30 +11,27 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Hopnote" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400;500;600;700;800&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      media="print"
-      onload="this.media = 'all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      />
-    </noscript>
     <link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="any" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%sveltekit.assets%/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/icons/icon-192.png" />
     <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+    <!-- Fonts are bundled with the app: no third-party request, and the PWA keeps its type offline. -->
+    <link rel="stylesheet" href="%sveltekit.assets%/fonts/fonts.css" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="%sveltekit.assets%/fonts/manrope-normal-400-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="%sveltekit.assets%/fonts/fraunces-normal-400-700-latin.woff2"
+      crossorigin
+    />
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">
