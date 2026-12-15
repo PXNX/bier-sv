@@ -60,6 +60,7 @@
     '/saved': 'Saved',
     '/insights': 'Insights',
     '/year': 'Year in review',
+    '/map': 'Brewery map',
     '/changelog': 'Changelog',
     '/passport': 'Beer passport',
   };

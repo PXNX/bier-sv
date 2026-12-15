@@ -16,6 +16,7 @@
     { id: 'saved', label: 'Saved pours' },
     { id: 'insights', label: 'Insights' },
     { id: 'year', label: 'Year in review' },
+    { id: 'map', label: 'Brewery map' },
     { id: 'passport', label: 'Beer passport' },
     { id: 'changelog', label: 'Changelog' },
   ];
@@ -53,9 +54,16 @@
   let results = $derived.by(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return commands;
-    return commands.filter((command) =>
-      `${command.label} ${command.group} ${command.hint ?? ''}`.toLowerCase().includes(needle),
-    );
+    // Ignore spaces and punctuation as well, so "backup" finds "Back up or restore".
+    const compact = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const compactNeedle = compact(needle);
+    return commands.filter((command) => {
+      const haystack = `${command.label} ${command.group} ${command.hint ?? ''}`;
+      return (
+        haystack.toLowerCase().includes(needle) ||
+        (compactNeedle.length >= 3 && compact(haystack).includes(compactNeedle))
+      );
+    });
   });
 
   function choose(command: Command | undefined): void {

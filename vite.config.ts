@@ -15,6 +15,13 @@ export default defineConfig({
   server: {
     allowedHosts: true,
   },
+  // MapLibre spawns a module worker; pre-bundling it breaks that worker URL in dev.
+  optimizeDeps: {
+    exclude: ['maplibre-gl'],
+  },
+  worker: {
+    format: 'es',
+  },
   build: {
     target: 'es2022',
     cssMinify: 'lightningcss',

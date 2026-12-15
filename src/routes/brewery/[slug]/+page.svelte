@@ -22,11 +22,6 @@
   let myAverage = $derived(
     myPours.length ? myPours.reduce((sum, tasting) => sum + Number(tasting.score), 0) / myPours.length : 0,
   );
-  let mapUrl = $derived(
-    brewery?.coords
-      ? `https://www.openstreetmap.org/?mlat=${brewery.coords[0]}&mlon=${brewery.coords[1]}#map=13/${brewery.coords[0]}/${brewery.coords[1]}`
-      : '',
-  );
 
   function log(beer: Parameters<typeof prefillFromBeer>[0]): void {
     if ('id' in beer) store.unwish(beer.id);
@@ -99,8 +94,8 @@
 
   <div class="mb-3.5 flex flex-wrap items-baseline justify-between gap-3">
     <h2 class="m-0 font-display text-xl font-semibold">Beers from this house</h2>
-    {#if mapUrl}
-      <a class="btn btn-ghost btn-xs" href={mapUrl} target="_blank" rel="noopener noreferrer">
+    {#if brewery.coords}
+      <a class="btn btn-ghost btn-xs" href={`/map?brewery=${brewery.slug}`}>
         <Icon name="location" size={13} /> Find it on the map
       </a>
     {/if}

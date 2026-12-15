@@ -163,6 +163,12 @@
   >
     <Icon name="spark" size={13} /> Surprise me
   </button>
+  <a
+    class="btn btn-sm rounded-full border border-base-content/15 bg-base-content/5 text-base-content/70 hover:text-base-content"
+    href="/map"
+  >
+    <Icon name="location" size={13} /> Map
+  </a>
   <button
     class="btn btn-sm rounded-full {savedOnly
       ? 'btn-primary'
