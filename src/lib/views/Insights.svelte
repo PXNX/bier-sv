@@ -10,6 +10,7 @@
   import { notify } from '../store/ui.svelte.ts';
   import { SUPPORT_URL } from '../data/support.ts';
   import Rating from '../components/Rating.svelte';
+  import Versus from '../components/Versus.svelte';
   import type { HopnoteState } from '../store/tastings.svelte.ts';
   import type { Tasting, ViewId } from '../types';
 
@@ -274,6 +275,8 @@
     </div>
   </div>
 </div>
+
+<Versus {store} />
 
 <div class="card mt-4 border border-base-content/10 bg-base-200">
   <div class="card-body gap-0 px-[22px] py-5">
