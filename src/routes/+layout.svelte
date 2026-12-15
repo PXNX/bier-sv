@@ -21,6 +21,8 @@
     closeScanner,
     openNotifications,
     closeNotifications,
+    openPalette,
+    closePalette,
     celebratePour,
     endPour,
     closeBeer,
@@ -74,6 +76,26 @@
     }
   }
 
+  function onKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (ui.showPalette) closePalette();
+      else openPalette();
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
+    if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (ui.showForm || ui.showScanner || ui.showPalette || ui.showNotifications || ui.selectedBeer) return;
+    if (event.key === 'n') {
+      event.preventDefault();
+      openForm();
+    } else if (event.key === '/') {
+      event.preventDefault();
+      openPalette();
+    }
+  }
+
   onMount(() => {
     try {
       collapsed = localStorage.getItem('hopnote.sidebar.collapsed') === '1';
@@ -82,12 +104,16 @@
     }
     initInstallPrompt();
     const stopNotifications = initNotifications();
+    document.addEventListener('keydown', onKeydown);
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
-    return stopNotifications;
+    return () => {
+      stopNotifications();
+      document.removeEventListener('keydown', onKeydown);
+    };
   });
 
   $effect(() => {
@@ -268,6 +294,15 @@
         >
       </div>
       <div class="flex-1"></div>
+      <button
+        class="btn btn-ghost btn-sm hidden gap-2 lg:inline-flex"
+        onclick={openPalette}
+        aria-label="Open the command palette"
+        title="Command palette (Ctrl+K)"
+      >
+        <Icon name="search" size={15} />
+        <span class="font-mono text-[10px] text-base-content/50">⌘K</span>
+      </button>
       <GoogleSignIn />
       <button
         class="btn btn-ghost btn-sm btn-square"
@@ -383,6 +418,12 @@
         openFormWith(prefillFromBeer(beer));
       }}
     />
+  {/await}
+{/if}
+
+{#if ui.showPalette}
+  {#await import('#lib/components/CommandPalette.svelte') then { default: CommandPalette }}
+    <CommandPalette onClose={closePalette} />
   {/await}
 {/if}
 

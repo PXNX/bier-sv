@@ -7,6 +7,7 @@ export const ui = $state({
   showForm: false,
   showScanner: false,
   showNotifications: false,
+  showPalette: false,
   scanPrefill: null as TastingPrefill | null,
   editingId: null as string | null,
   celebrate: null as Tasting | null,
@@ -72,6 +73,14 @@ export function openNotifications(): void {
 
 export function closeNotifications(): void {
   ui.showNotifications = false;
+}
+
+export function openPalette(): void {
+  ui.showPalette = true;
+}
+
+export function closePalette(): void {
+  ui.showPalette = false;
 }
 
 export function celebratePour(beer: Tasting): void {
